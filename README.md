@@ -1,0 +1,26 @@
+# Port Test v2.0
+
+Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
+
+## Two-person testing
+1. User 1 selects **Start testing session** and shares the private pairing code or invitation link.
+2. User 2 selects **Join as viewer**, enters the code or opens the invite and connects.
+3. User 1 marks each port green (pass), red (fail), or gray (untested).
+4. User 2 sees the tester's live results and can tap a port to highlight it yellow on both devices. The tester's results cannot be edited by the viewer.
+5. Both can follow the highlighted rack unit, or turn following off. The tester can continue locally if disconnected. Rejoin with the same code while the host session remains open to receive a fresh snapshot.
+
+The tester's browser saves results locally; viewer data is session-only. Export CSV before clearing browser/app data. The standalone tester works offline after the first successful web load. Pairing requires internet access to PeerJS Cloud signaling and a viable WebRTC peer connection; restricted networks may block it. No server database is included. Do not use public pairing codes or upload confidential rack information to a public repository; test results are not committed to GitHub. Obtain employer authorization before using external signaling on a work network.
+
+## GitHub Pages
+Open repository Settings > Pages, choose Deploy from a branch, main, / (root), Save. Once deployed: https://inevitableworry.github.io/Port-Test/
+
+On Android, open the Pages site in Chrome, then menu > Add to Home screen / Install app. The service worker caches the application shell. Pairing still requires internet.
+
+## Native Android source
+Open the repository's android/ folder in Android Studio, using JDK 17 and SDK 35. The Gradle copy task bundles the same root HTML interface. Build > Build APK(s). The app supports Android 7+ and native CSV file saving. No signed or tested APK is included; native compilation and live two-device testing remain to be performed.
+
+## Prior data
+Version 1 local browser data is recognized only if it remains on the same browser origin. Old standalone file and native app data are not automatically transferred to the new HTTPS origin; export the previous results before switching.
+
+## Dependencies
+PeerJS 1.5.5, loaded from jsDelivr for signaling and WebRTC data channels. AndroidX WebKit 1.12.1 in the native wrapper. GitHub Pages is static hosting and is not the synchronization server.
