@@ -1,27 +1,19 @@
-# Port Test v3.10
+# Port Test v3.11
+
+## Fluke Bluetooth connection (v3.11)
+In **Settings**, enable Fluke integration, then tap **Scan for Fluke**. Bluetooth is now the only Fluke connection option; the previous IP diagnostic and LinkWare API adapter connection have been removed. Manual testing, pairing, administrator synchronization and records remain unchanged.
+
+- On the Android APK, enable Bluetooth, grant Nearby devices permission (Android 12+) or location permission for BLE discovery on older Android, and select only your authorized tester from the scan results. The app attempts a BLE GATT connection and lists service UUIDs discovered on the selected device. Use Disconnect to end the connection.
+- On the HTTPS web app in a supported browser such as Chrome for Android, the system device chooser can attempt a BLE GATT connection. Unknown vendor services cannot be accessed without their UUIDs and browser permission. The native APK provides the richer diagnostic.
+- Power on the Versiv 2 main unit and enable Bluetooth/pairing if the firmware offers it. Bluetooth hardware does not prove that the tester advertises BLE or provides result services. No verified Fluke GATT result protocol is implemented, and a successful connection does not prove tester identity or allow automatic RX/TX result transfer. No characteristic values are read or written. Do not connect to unauthorized equipment.
+- Optional offline CSV import and cable ID export remain in Settings. Assign the rack location in Testing first. Use the exact browser/rack-specific cable IDs and separate Cable ID and Result columns with PASS or FAIL per fiber. Existing results are protected, and accepted imports use the existing progression and synchronization path.
+
+JavaScript syntax has been checked. Android build, real tester discovery, and result transfer require verification.
+
+[Android APK builds](https://github.com/inevitableworry/Port-Test/actions/workflows/android.yml)
 
 ## Settings tab (v3.10)
-The top navigation now includes Testing, Records and Settings. All Fluke integration controls, direct Android Wi-Fi diagnostics, LinkWare adapter connection, cable ID export, CSV import and setup instructions are under Settings. Switching tabs does not disconnect an active adapter or reset testing progress. Viewer mode remains read-only; equipment connections are controlled by the tester.
-
-## Direct Android Wi-Fi diagnostic (v3.9)
-In the native Android APK, open Settings → Enable Fluke integration → Direct Wi-Fi to Android (diagnostic) → Test direct Wi-Fi. Connect the phone and Versiv 2 **main** to the same employer-approved Wi-Fi, then obtain the tester's IP under Tools → Network. Enter its private IPv4 address in the native dialog. Leave the optional TCP port blank unless Fluke confirms a specific port for your firmware. The app checks only that explicitly entered host on the phone's Wi-Fi subnet; it does not scan the network, send application commands, authenticate or change tester settings. A response is not proof of tester identity or a working test result connection. No response is inconclusive. Keep the tester idle while checking.
-
-Fluke documents [local IP result transfer to LinkWare PC](https://www.flukenetworks.com/knowledge-base/linkwaretm-pc-10x/connect-versiv-ip-address) and [secure Versiv 2 network connectivity in LinkWare PC 11.8](https://www.flukenetworks.com/knowledge-base/release-notes-linkware-pc). No supported Android SDK or local result-transfer protocol has been verified, so direct automatic RX/TX downloads are not implemented. Do not bypass tester authentication or site network controls. The web browser displays setup information but cannot invoke the native diagnostic. Manual testing, authorized adapter integration and CSV import are unchanged.
-
-Build/download the Android APK from [GitHub Actions](https://github.com/inevitableworry/Port-Test/actions/workflows/android.yml). The APK is not hardware-tested; Android network permission policies and Wi-Fi client isolation can affect results.
-
-## Optional Fluke Versiv 2 integration (v3.8)
-Manual RX/TX testing remains the default. In Testing, assign a building and MDF room and select your rack. Then open Settings and turn on **Enable Fluke integration**. Download the cable ID list and use those exact IDs in your authorized LinkWare project. IDs are unique to the browser and rack; keep using the same browser and preserve its local storage. Odd-numbered fibers are RX and even-numbered fibers are TX within each U, subject to physical polarity verification. Never assign a duplex overall result to both fibers unless individual results are established.
-
-On Versiv 2, choose **SYNC** from Home, configure an approved Wi-Fi network, sign in to LinkWare Live, select your project and sync. Save tests and sync again to upload results. The tester interrupts Wi-Fi during tests; this is not live streaming. [Fluke sync instructions](https://support.linkwarelive.com/hc/en-us/articles/115009336668-How-do-I-sync-a-tester-to-LinkWare-Live).
-
-- **CSV:** Import the synchronized project into LinkWare PC and export a CSV report. Normalize the report if needed so it contains a separate row per fiber and unique `Cable ID` and `Result` columns (PASS or FAIL only). In Port Test, choose **Import LinkWare CSV**, review the count and confirm. Raw proprietary FLW files and combined duplex results are not supported.
-- **Automatic connection:** A site-authorized service using the actual Fluke developer API must expose an HTTPS GET endpoint returning `{"results":[{"cableId":"<exact generated ID>","status":"PASS"}]}`. Enter its URL under **Wireless connection and setup**, then **Connect**. The app polls every 15 seconds while open, and stops on errors, rack changes, or viewer mode. The adapter must be deployed separately; Fluke credentials and proprietary API details are not included. Same-origin cookies may be used; cross-origin endpoints need explicitly authorized CORS and private-network access. Do not use a public unauthenticated feed or embed credentials in URLs. A successful connection means the adapter returned valid JSON, not that the physical tester was independently verified. Use the internal authorized deployment rather than uploading employer test data to public services.
-- Only untested matching fibers are filled; conflicting duplicates and ambiguous statuses are skipped. Existing results are preserved. Auto-advance and paired/admin synchronization use the existing app state. Disconnect before retesting or clearing results; reconnecting can read previously saved results again. Review the tester project and feed before reconnecting.
-
-JavaScript syntax and isolated ID mapping, existing-result protection, conflict rejection and repeat suppression checks passed. Real Fluke hardware, LinkWare CSV variants, API credentials and end-to-end adapter connectivity have not been verified.
-
-Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
+Testing, Records and Settings remain separate. Viewer mode is read-only; equipment connections are controlled by the tester.
 
 ## Records and rack deletion (v3.7)
 The top Testing / Records tabs switch between live testing and a searchable list of all locally saved racks grouped by building and MDF room. Records shows pass/fail/untested counts, completion percentages and a read-only per-unit view of all four cassettes, fiber labels and previous port results. Export any rack directly without changing the active rack. Open rack returns to testing. Delete rack is available in both rack management and Records, requires confirmation, and commits the new local storage state before removing data from memory. Deleting the active rack selects a remaining rack; deleting the last rack creates a fresh, unassigned empty rack. Viewer mode is read-only and additionally shows the partner's active rack. Central synchronization, when deployed, sends the updated rack collection, including deletions. Cross-device records still require the central administrator service. Both English and Spanish and both themes are supported.
