@@ -1,6 +1,9 @@
-# Port Test v3.6
+# Port Test v3.7
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
+
+## Records and rack deletion (v3.7)
+The top Testing / Records tabs switch between live testing and a searchable list of all locally saved racks grouped by building and MDF room. Records shows pass/fail/untested counts, completion percentages and a read-only per-unit view of all four cassettes, fiber labels and previous port results. Export any rack directly without changing the active rack. Open rack returns to testing. Delete rack is available in both rack management and Records, requires confirmation, and commits the new local storage state before removing data from memory. Deleting the active rack selects a remaining rack; deleting the last rack creates a fresh, unassigned empty rack. Viewer mode is read-only and additionally shows the partner's active rack. Central synchronization, when deployed, sends the updated rack collection, including deletions. Cross-device records still require the central administrator service. Both English and Spanish and both themes are supported.
 
 ## Continuous fiber numbering (v3.6)
 Every rack unit has 96 numbered fibers: cassette A 1–24, B 25–48, C 49–72, D 73–96. Each of the 12 duplex LC positions per cassette has an odd-numbered RX and even-numbered TX fiber. Numbering restarts at 1 in the next rack unit. Front and rear views, paired viewers, private and central admin views, locate and progression text show the numbers. The CSV adds a Fiber Number column; existing CSV files without it still import, and mismatched supplied fiber numbers are rejected. Existing test results and labels are unchanged.
