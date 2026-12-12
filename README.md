@@ -1,4 +1,4 @@
-# Port Test v2.2
+# Port Test v2.3
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -8,7 +8,11 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 - Rear fiber positions use the same logical LC numbers as the front. Verify the physical cassette's polarity and connector mapping before labeling.
 - The tester can edit names and labels; the paired viewer receives the active rack and its labels and can highlight the corresponding port on either side.
 - CSV export includes names, rear labels, incoming trunks, fiber IDs and test status for the active rack.
-- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.2 to pair.
+- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.3 to pair.
+
+## RX and TX tracking
+Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
+Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices must update to v2.3.
 
 ## Walkie-talkie voice
 - Pair normally, then both technicians tap **Enable voice** and grant microphone permission. Once voice is ready, hold **Hold to talk** to transmit and release to mute. Either user can speak while the other uses the rack interface.
