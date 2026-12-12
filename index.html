@@ -199,12 +199,12 @@ function parseCsv(input){
 function parseRackCsv(text){
  if(typeof text!=="string"||text.length>8*1024*1024)throw Error("CSV is too large (8 MB maximum)");
  const rows=parseCsv(text);if(rows.length<2)throw Error("CSV must contain a header and at least one data row");
- const header=rows.shift().map(v=>v.trim().toLowerCase());const col={};for(let i=0;i<header.length;i++){if(Object.prototype.hasOwnProperty.call(col,header[i]))throw Error("Duplicate CSV header: "+header[i]);col[header[i]]=i}
+ const header=rows.shift().map(v=>v.trim().toLowerCase());const col=Object.create(null);for(let i=0;i<header.length;i++){if(Object.prototype.hasOwnProperty.call(col,header[i]))throw Error("Duplicate CSV header: "+header[i]);col[header[i]]=i}
  for(const h of ["rack unit","cassette","lc port","status"])if(!Object.prototype.hasOwnProperty.call(col,h))throw Error("Missing column: "+h);
  const has=h=>Object.prototype.hasOwnProperty.call(col,h);const directional=has("direction");
  const rack=newRack("r-import","Imported rack");let title=null,seen=new Set(),pass=0,fail=0,legacy=0;
  const value=(row,h)=>has(h)?row[col[h]]??"":"";
- const label=v=>cleanLabel(v.replace(/^'(?=[=+@\-\t\r\n])/,""));
+ const label=v=>cleanLabel(v.replace(/^'(?=\s*[=+@\-]|[\t\r\n])/,""));
  function assign(map,key,v,line){const x=label(v);if(!x)return;if(map[key]&&map[key]!==x)throw Error("Conflicting labels on row "+line);map[key]=x}
  function result(v,line,blank=false){const x=v.trim().toLowerCase();if(x==="pass")return 1;if(x==="fail")return 2;if(x==="untested"||(blank&&!x))return 0;throw Error("Invalid status on row "+line+": "+v)}
  for(let n=0;n<rows.length;n++){const row=rows[n],line=n+2;if(row.length!==header.length)throw Error("Wrong number of columns on row "+line);
