@@ -11,7 +11,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public final class MainActivity extends Activity {
- private static final int EXPORT=101;
+ private static final int EXPORT=101, MIC=102;
+ private PermissionRequest pendingMic;
  private String pendingCsv;
  @Override public void onCreate(Bundle saved) {
   super.onCreate(saved);
@@ -29,7 +30,18 @@ public final class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return true;}
    @Override public boolean shouldOverrideUrlLoading(WebView v,String url){return true;}
   });
-  web.setWebChromeClient(new WebChromeClient());
+  web.setWebChromeClient(new WebChromeClient(){
+   @Override public void onPermissionRequest(PermissionRequest request){
+    runOnUiThread(()->{
+     android.net.Uri origin=request.getOrigin();
+     String[] resources=request.getResources();
+     if(!"https".equals(origin.getScheme())||!"appassets.androidplatform.net".equals(origin.getHost())||(origin.getPort()!=-1&&origin.getPort()!=443)||resources.length!=1||!PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])||pendingMic!=null){request.deny();return;}
+     if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED){request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});return;}
+     pendingMic=request;requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},MIC);
+    });
+   }
+   @Override public void onPermissionRequestCanceled(PermissionRequest request){runOnUiThread(()->{if(pendingMic==request)pendingMic=null;});}
+  });
   web.addJavascriptInterface(new Object(){
    @JavascriptInterface public void shareText(String text,String name){
     if(text==null||text.length()>1000000||name==null)return;
@@ -47,6 +59,14 @@ public final class MainActivity extends Activity {
   if(Build.VERSION.SDK_INT>=35){web.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets b=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(b.left,b.top,b.right,b.bottom);return insets;});web.requestApplyInsets();}
   web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
  }
+ @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
+  super.onRequestPermissionsResult(request,permissions,results);
+  if(request==MIC&&pendingMic!=null){
+   PermissionRequest p=pendingMic;pendingMic=null;
+   if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)p.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});else p.deny();
+  }
+ }
+ @Override protected void onDestroy(){if(pendingMic!=null){pendingMic.deny();pendingMic=null;}super.onDestroy();}
  @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);if(pendingCsv!=null)out.putString("pendingCsv",pendingCsv);}
  @Override protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
