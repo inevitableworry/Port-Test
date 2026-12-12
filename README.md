@@ -1,4 +1,4 @@
-# Port Test v2.9
+# Port Test v3.0
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -21,6 +21,9 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 ## RX and TX tracking
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
 Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices should update to v2.5; the v2.4 wire protocol is unchanged.
+
+## Auto-advance testing guide and compact layout (v3.0)
+Enable **Auto advance** in the rack toolbar. The cyan CURRENT highlight starts at the first untested path in the selected unit; tap any RX/TX tile or use a cassette's Start here button to reposition it. Pass current or Fail current records that direction, then advances RX → TX → next LC port → next cassette → next lower rack unit. At U1 cassette D LC12 TX, the sequence stops. Turning auto advance off restores manual test modes. Yellow Locate remains independent and can coexist with the cyan progress highlight. The paired viewer receives the current position and can turn Follow progress on/off; the supervisor sees the current test and can follow activity. Auto advance preference is saved locally; the cursor is recalculated when switching racks or reloading. Profile name and availability, manual pairing, and group controls are collapsible to reduce screen space. Existing rack data and wire protocol remain unchanged.
 
 ## Online user directory and code-free pairing (v2.9)
 Join the same supervisor group to see named online technicians and their availability in the Other online users dropdown. A standalone technician can enable **Available for automatic pairing as User 1**. Another standalone technician selects that available name to connect automatically as User 2; no pairing code is typed. The supervisor routes the pairing request privately, and the selected technician's rack remains the source of truth. Existing pairs cannot be interrupted, and users who have not opted in are listed but cannot be automatically paired. The group code is still required for initial group membership. A viewer who joined from the group automatically rejoins that group on ending the pair. The supervisor browser must remain online. No login or new server required; the feature requires v2.9 participants and supervisor, while manual pairing retains the existing wire protocol.
