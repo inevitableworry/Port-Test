@@ -55,7 +55,7 @@ def index():
     return send_from_directory(ROOT, "index.html")
 @app.get("/<path:name>")
 def assets(name):
-    if name not in {"manifest.webmanifest","icon.svg","icon-maskable.svg","sw.js"}:
+    if name not in {"index.html","manifest.webmanifest","icon.svg","icon-maskable.svg","sw.js"}:
         return error("Not found",404)
     return send_from_directory(ROOT, name)
 @app.get("/api/config")
