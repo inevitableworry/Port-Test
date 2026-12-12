@@ -1,4 +1,4 @@
-# Port Test v2.1
+# Port Test v2.2
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -8,7 +8,14 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 - Rear fiber positions use the same logical LC numbers as the front. Verify the physical cassette's polarity and connector mapping before labeling.
 - The tester can edit names and labels; the paired viewer receives the active rack and its labels and can highlight the corresponding port on either side.
 - CSV export includes names, rear labels, incoming trunks, fiber IDs and test status for the active rack.
-- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.1 to pair.
+- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.2 to pair.
+
+## Walkie-talkie voice
+- Pair normally, then both technicians tap **Enable voice** and grant microphone permission. Once voice is ready, hold **Hold to talk** to transmit and release to mute. Either user can speak while the other uses the rack interface.
+- The microphone is muted between transmissions; **Disable voice** releases it. Losing focus, hiding the page, canceling touch, or disconnecting mutes the microphone. The app does not record voice.
+- Audio travels through a separate encrypted WebRTC media connection to the paired peer, using the same signaling service. The speaking indicator is informational, not an exclusive radio floor; simultaneous talking is possible.
+- Requires HTTPS (or the native wrapper), microphone permission and a working WebRTC audio path. If browser autoplay is blocked, tap **Enable audio**. Restricted corporate networks may block voice even when test sync works.
+- Native Android requests RECORD_AUDIO only after the user opts in. Real-device audio and APK compilation remain unverified.
 
 ## Two-person testing
 1. User 1 selects **Start testing session** and shares the private pairing code or invitation link.
