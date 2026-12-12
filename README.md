@@ -1,6 +1,14 @@
-# Port Test v2.0
+# Port Test v2.1
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
+
+## Named racks and rear fiber mapping
+- Create up to 50 independent 52U rack profiles with **+ Rack**, then rename any rack or rack unit. The physical U number remains fixed.
+- Switch between **Front · LC testing** and **Rear · Incoming fibers**. The rear view supports a rack rear name, a rear unit name, an incoming trunk label per cassette, and a fiber identifier per logical LC connection.
+- Rear fiber positions use the same logical LC numbers as the front. Verify the physical cassette's polarity and connector mapping before labeling.
+- The tester can edit names and labels; the paired viewer receives the active rack and its labels and can highlight the corresponding port on either side.
+- CSV export includes names, rear labels, incoming trunks, fiber IDs and test status for the active rack.
+- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.1 to pair.
 
 ## Two-person testing
 1. User 1 selects **Start testing session** and shares the private pairing code or invitation link.
