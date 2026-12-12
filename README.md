@@ -1,4 +1,7 @@
-# Port Test v3.11
+# Port Test v3.12
+
+## LC and fiber comments (v3.12)
+Tap the LC heading for a shared duplex-port comment, or tap the numbered fiber above its RX/TX test button for a direction-specific comment. Each comment supports up to 500 characters. Purple numbers and a pencil indicator identify notes; a shared LC comment also highlights both fiber numbers, and any individual fiber note highlights the LC heading. Tap the highlighted number to read or edit it. Remove comment clears that note only. RX/TX test buttons retain their previous behavior; saving comments does not change results or auto-advance position. Comments are stored locally, included in live rack snapshots and central work snapshots, and available read-only to paired viewers, Records and admin. CSV exports include Port Comment and Fiber Comment; older CSVs without these columns remain supported. Large records remain subject to local storage, transport, and CSV size limits. Update all clients for comment display. Central admin access requires the internal server deployment.
 
 ## Fluke Bluetooth connection (v3.11)
 In **Settings**, enable Fluke integration, then tap **Scan for Fluke**. Bluetooth is now the only Fluke connection option; the previous IP diagnostic and LinkWare API adapter connection have been removed. Manual testing, pairing, administrator synchronization and records remain unchanged.
