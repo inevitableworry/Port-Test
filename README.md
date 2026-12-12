@@ -1,4 +1,4 @@
-# Port Test v3.0
+# Port Test v3.1
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -22,7 +22,11 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
 Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices should update to v2.5; the v2.4 wire protocol is unchanged.
 
-## Auto-advance testing guide and compact layout (v3.0)
+## Light mode and duplex-port progression (v3.1)
+Use the header's Light mode / Dark mode button to switch themes. The preference is saved on each device independently.
+Auto advance highlights the complete numbered LC port (RX and TX together). Test the directions independently with the Pass/Fail/Cycle/Clear modes, or use Pass both / Fail both when both directions have the same result. The guide stays on the port until both directions are tested, then advances by one numbered port. A mixed RX pass/TX fail is valid. Tap a different port to reposition the guide without changing its result; Locate remains a separate directional highlight. The viewer and supervisor receive the entire port position. Update all devices to v3.1 for matching visuals. Local data and pairing wire protocol remain compatible.
+
+## Auto-advance testing guide and compact layout (v3.0, superseded by v3.1)
 Enable **Auto advance** in the rack toolbar. The cyan CURRENT highlight starts at the first untested path in the selected unit; tap any RX/TX tile or use a cassette's Start here button to reposition it. Pass current or Fail current records that direction, then advances RX → TX → next LC port → next cassette → next lower rack unit. At U1 cassette D LC12 TX, the sequence stops. Turning auto advance off restores manual test modes. Yellow Locate remains independent and can coexist with the cyan progress highlight. The paired viewer receives the current position and can turn Follow progress on/off; the supervisor sees the current test and can follow activity. Auto advance preference is saved locally; the cursor is recalculated when switching racks or reloading. Profile name and availability, manual pairing, and group controls are collapsible to reduce screen space. Existing rack data and wire protocol remain unchanged.
 
 ## Online user directory and code-free pairing (v2.9)
