@@ -1,4 +1,4 @@
-# Port Test v2.5
+# Port Test v2.6
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -22,8 +22,12 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
 Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices should update to v2.5; the v2.4 wire protocol is unchanged.
 
-## Floating walkie-talkie (v2.5)
-The microphone now floats in the bottom-left corner while paired, including while scrolling. Tap it once to enable microphone permission, then hold to transmit and release to mute. Green means transmitting; a yellow outline means your partner is speaking. The small status panel shows voice readiness and a Disable voice control. No network protocol changes.
+## CSV import (v2.6)
+Select **Import CSV** and choose an exported Port Test CSV. Review the validated row and result counts, then import as a new rack (recommended) or explicitly confirm replacement of the active rack. One file represents one rack. Imported records restore rack and unit names, incoming trunks, RX/TX labels, directional results and prior port results. Older port-only exports preserve legacy status without guessing RX/TX. Malformed rows, duplicate connections, unsupported statuses and multiple rack names are rejected before storage changes. The file limit is 8 MB. User 2 cannot import; the tester's imported rack is synchronized to viewers and supervisors. The native Android source includes a document picker.
+
+## Floating walkie-talkie (v2.6)
+The mic icon is visible even before pairing; tapping it when disconnected scrolls to the pairing panel. Both devices can continue using the v2.4/v2.5 wire protocol.
+The microphone now floats in the bottom-left corner including while scrolling. Tap it once to enable microphone permission, then hold to transmit and release to mute. Green means transmitting; a yellow outline means your partner is speaking. The small status panel shows voice readiness and a Disable voice control. No network protocol changes.
 
 ## Walkie-talkie voice
 - Pair normally, then both technicians tap the floating microphone and grant microphone permission. Once voice is ready, hold **Hold to talk** to transmit and release to mute. Either user can speak while the other uses the rack interface.
