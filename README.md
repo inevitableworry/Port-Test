@@ -1,4 +1,4 @@
-# Port Test v2.4
+# Port Test v2.5
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -8,10 +8,10 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 - Rear fiber positions use the same logical LC numbers as the front. Verify the physical cassette's polarity and connector mapping before labeling.
 - The tester can edit names and labels; the paired viewer receives the active rack and its labels and can highlight the corresponding port on either side.
 - CSV export includes names, rear labels, incoming trunks, fiber IDs and test status for the active rack.
-- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.4 to pair.
+- Existing v2.0 results on the same origin migrate to the first rack. Both devices should use v2.5 (compatible with v2.4) to pair.
 
 ## Live sync repair and supervisor view
-- Pair using v2.4 on both devices. The data channel uses PeerJS binary serialization for large snapshots. Revision acknowledgments, a 4-second recovery check, and Refresh live data help recover missing updates.
+- Pair using v2.5 (or compatible v2.4) on both devices. The data channel uses PeerJS binary serialization for large snapshots. Revision acknowledgments, a 4-second recovery check, and Refresh live data help recover missing updates.
 - A viewer is not considered synchronized until a valid full rack snapshot is received. The tester shows the last acknowledged revision. Locate follows the exact RX or TX path and scrolls it into view.
 - On a third device, choose **View all pairs**, then **Start monitoring**. Copy the private supervisor group code. On each User 1 device, enter that same code in **Supervisor monitoring** and choose **Share with supervisor**.
 - The dashboard shows all testers sharing that group, whether each has a paired viewer, active rack name, counts, directional results and live locate. Select any pair to inspect its rack. It is read-only; it does not receive audio. No login required.
@@ -20,10 +20,13 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 
 ## RX and TX tracking
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
-Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices must update to v2.4.
+Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices should update to v2.5; the v2.4 wire protocol is unchanged.
+
+## Floating walkie-talkie (v2.5)
+The microphone now floats in the bottom-left corner while paired, including while scrolling. Tap it once to enable microphone permission, then hold to transmit and release to mute. Green means transmitting; a yellow outline means your partner is speaking. The small status panel shows voice readiness and a Disable voice control. No network protocol changes.
 
 ## Walkie-talkie voice
-- Pair normally, then both technicians tap **Enable voice** and grant microphone permission. Once voice is ready, hold **Hold to talk** to transmit and release to mute. Either user can speak while the other uses the rack interface.
+- Pair normally, then both technicians tap the floating microphone and grant microphone permission. Once voice is ready, hold **Hold to talk** to transmit and release to mute. Either user can speak while the other uses the rack interface.
 - The microphone is muted between transmissions; **Disable voice** releases it. Losing focus, hiding the page, canceling touch, or disconnecting mutes the microphone. The app does not record voice.
 - Audio travels through a separate encrypted WebRTC media connection to the paired peer, using the same signaling service. The speaking indicator is informational, not an exclusive radio floor; simultaneous talking is possible.
 - Requires HTTPS (or the native wrapper), microphone permission and a working WebRTC audio path. If browser autoplay is blocked, tap **Enable audio**. Restricted corporate networks may block voice even when test sync works.
