@@ -1,4 +1,4 @@
-# Port Test v2.8
+# Port Test v2.9
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -21,6 +21,9 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 ## RX and TX tracking
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
 Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices should update to v2.5; the v2.4 wire protocol is unchanged.
+
+## Online user directory and code-free pairing (v2.9)
+Join the same supervisor group to see named online technicians and their availability in the Other online users dropdown. A standalone technician can enable **Available for automatic pairing as User 1**. Another standalone technician selects that available name to connect automatically as User 2; no pairing code is typed. The supervisor routes the pairing request privately, and the selected technician's rack remains the source of truth. Existing pairs cannot be interrupted, and users who have not opted in are listed but cannot be automatically paired. The group code is still required for initial group membership. A viewer who joined from the group automatically rejoins that group on ending the pair. The supervisor browser must remain online. No login or new server required; the feature requires v2.9 participants and supervisor, while manual pairing retains the existing wire protocol.
 
 ## User profiles (v2.8)
 Every user can enter or edit their name in the **Your profile** panel at the top. The name is saved locally on their device, automatically restored on reload, and shared with their paired partner and authorized supervisor group. User 1 and User 2 see one another's names in their session, and the supervisor sees both names on the pair card. Standalone workers retain their individual names. No login is required; names are self-reported, not verified identities. Existing wire protocol and rack data are unchanged.
