@@ -1,4 +1,4 @@
-# Port Test v2.3
+# Port Test v2.4
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -8,11 +8,19 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 - Rear fiber positions use the same logical LC numbers as the front. Verify the physical cassette's polarity and connector mapping before labeling.
 - The tester can edit names and labels; the paired viewer receives the active rack and its labels and can highlight the corresponding port on either side.
 - CSV export includes names, rear labels, incoming trunks, fiber IDs and test status for the active rack.
-- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.3 to pair.
+- Existing v2.0 results on the same origin migrate to the first rack. Both devices must use v2.4 to pair.
+
+## Live sync repair and supervisor view
+- Pair using v2.4 on both devices. The data channel uses PeerJS binary serialization for large snapshots. Revision acknowledgments, a 4-second recovery check, and Refresh live data help recover missing updates.
+- A viewer is not considered synchronized until a valid full rack snapshot is received. The tester shows the last acknowledged revision. Locate follows the exact RX or TX path and scrolls it into view.
+- On a third device, choose **View all pairs**, then **Start monitoring**. Copy the private supervisor group code. On each User 1 device, enter that same code in **Supervisor monitoring** and choose **Share with supervisor**.
+- The dashboard shows all testers sharing that group, whether each has a paired viewer, active rack name, counts, directional results and live locate. Select any pair to inspect its rack. It is read-only; it does not receive audio. No login required.
+- This is opt-in monitoring rather than public/global discovery. Static GitHub Pages does not host a session registry; the supervisor browser must stay open, and testers must share the group code. Do not distribute group codes outside authorized staff. If the dashboard is closed, create a new code and reconnect testers.
+- The v2.3 local rack data key is unchanged. Real-device connectivity and deployment are not verified.
 
 ## RX and TX tracking
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
-Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices must update to v2.3.
+Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices must update to v2.4.
 
 ## Walkie-talkie voice
 - Pair normally, then both technicians tap **Enable voice** and grant microphone permission. Once voice is ready, hold **Hold to talk** to transmit and release to mute. Either user can speak while the other uses the rack interface.
