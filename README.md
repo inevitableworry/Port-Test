@@ -1,4 +1,15 @@
-# Port Test v3.7
+# Port Test v3.8
+
+## Optional Fluke Versiv 2 integration (v3.8)
+Manual RX/TX testing remains the default. In Testing, assign a building and MDF room, select your rack, and turn on **Enable Fluke integration**. Download the cable ID list and use those exact IDs in your authorized LinkWare project. IDs are unique to the browser and rack; keep using the same browser and preserve its local storage. Odd-numbered fibers are RX and even-numbered fibers are TX within each U, subject to physical polarity verification. Never assign a duplex overall result to both fibers unless individual results are established.
+
+On Versiv 2, choose **SYNC** from Home, configure an approved Wi-Fi network, sign in to LinkWare Live, select your project and sync. Save tests and sync again to upload results. The tester interrupts Wi-Fi during tests; this is not live streaming. [Fluke sync instructions](https://support.linkwarelive.com/hc/en-us/articles/115009336668-How-do-I-sync-a-tester-to-LinkWare-Live).
+
+- **CSV:** Import the synchronized project into LinkWare PC and export a CSV report. Normalize the report if needed so it contains a separate row per fiber and unique `Cable ID` and `Result` columns (PASS or FAIL only). In Port Test, choose **Import LinkWare CSV**, review the count and confirm. Raw proprietary FLW files and combined duplex results are not supported.
+- **Automatic connection:** A site-authorized service using the actual Fluke developer API must expose an HTTPS GET endpoint returning `{"results":[{"cableId":"<exact generated ID>","status":"PASS"}]}`. Enter its URL under **Wireless connection and setup**, then **Connect**. The app polls every 15 seconds while open, and stops on errors, rack changes, or viewer mode. The adapter must be deployed separately; Fluke credentials and proprietary API details are not included. Same-origin cookies may be used; cross-origin endpoints need explicitly authorized CORS and private-network access. Do not use a public unauthenticated feed or embed credentials in URLs. A successful connection means the adapter returned valid JSON, not that the physical tester was independently verified. Use the internal authorized deployment rather than uploading employer test data to public services.
+- Only untested matching fibers are filled; conflicting duplicates and ambiguous statuses are skipped. Existing results are preserved. Auto-advance and paired/admin synchronization use the existing app state. Disconnect before retesting or clearing results; reconnecting can read previously saved results again. Review the tester project and feed before reconnecting.
+
+JavaScript syntax and isolated ID mapping, existing-result protection, conflict rejection and repeat suppression checks passed. Real Fluke hardware, LinkWare CSV variants, API credentials and end-to-end adapter connectivity have not been verified.
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
