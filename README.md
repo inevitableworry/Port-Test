@@ -1,4 +1,4 @@
-# Port Test v3.1
+# Port Test v3.2
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -21,6 +21,9 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 ## RX and TX tracking
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
 Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices should update to v2.5; the v2.4 wire protocol is unchanged.
+
+## Building and room hierarchy (v3.2)
+On first use, Work location opens the setup form. Enter the building number (RPL prefix) and room number (MDF prefix), for example RPL01 / MDF101. Numbers preserve leading zeros. Assign current rack retains all existing names, labels and results; Add new location opens an existing matching room or creates an empty first rack for a new room. Building and room dropdowns filter the rack dropdown. New racks inherit their selected location. Existing unassigned racks remain accessible, and moving an assigned rack requires confirmation. Building and room are saved locally and included in CSV imports/exports and live snapshots to paired viewers and supervisors. Older CSV files without location columns inherit the current rack's location. The existing 50-rack limit applies across all buildings and rooms. No new server or login is required. Update all devices to v3.2 to see location labels.
 
 ## Light mode and duplex-port progression (v3.1)
 Use the header's Light mode / Dark mode button to switch themes. The preference is saved on each device independently.
