@@ -11,7 +11,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public final class MainActivity extends Activity {
- private static final int EXPORT=101, MIC=102;
+ private static final int EXPORT=101, MIC=102, IMPORT=103;
+ private ValueCallback<android.net.Uri[]> pendingImport;
  private PermissionRequest pendingMic;
  private String pendingCsv;
  @Override public void onCreate(Bundle saved) {
@@ -23,7 +24,7 @@ public final class MainActivity extends Activity {
   web.getSettings().setJavaScriptEnabled(true);
   web.getSettings().setDomStorageEnabled(true);
   web.getSettings().setAllowFileAccess(false);
-  web.getSettings().setAllowContentAccess(false);
+  web.getSettings().setAllowContentAccess(true);
   web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){return loader.shouldInterceptRequest(req.getUrl());}
@@ -31,6 +32,16 @@ public final class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView v,String url){return true;}
   });
   web.setWebChromeClient(new WebChromeClient(){
+   @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params){
+    if(pendingImport!=null)pendingImport.onReceiveValue(null);
+    pendingImport=callback;
+    Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+    i.addCategory(Intent.CATEGORY_OPENABLE);
+    i.setType("*/*");
+    i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"text/csv","text/plain","application/csv","application/vnd.ms-excel","application/octet-stream"});
+    try{startActivityForResult(i,IMPORT);}catch(Exception e){pendingImport=null;callback.onReceiveValue(null);Toast.makeText(MainActivity.this,"No file picker available",Toast.LENGTH_LONG).show();}
+    return true;
+   }
    @Override public void onPermissionRequest(PermissionRequest request){
     runOnUiThread(()->{
      android.net.Uri origin=request.getOrigin();
@@ -66,10 +77,15 @@ public final class MainActivity extends Activity {
    if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)p.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});else p.deny();
   }
  }
- @Override protected void onDestroy(){if(pendingMic!=null){pendingMic.deny();pendingMic=null;}super.onDestroy();}
+ @Override protected void onDestroy(){if(pendingMic!=null){pendingMic.deny();pendingMic=null;}if(pendingImport!=null){pendingImport.onReceiveValue(null);pendingImport=null;}super.onDestroy();}
  @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);if(pendingCsv!=null)out.putString("pendingCsv",pendingCsv);}
  @Override protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
+  if(request==IMPORT){
+   ValueCallback<android.net.Uri[]> cb=pendingImport;pendingImport=null;
+   if(cb!=null){android.net.Uri uri=result==RESULT_OK&&data!=null?data.getData():null;cb.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new android.net.Uri[]{uri}:null);}
+   return;
+  }
   if(request!=EXPORT)return;
   if(result==RESULT_OK&&data!=null&&data.getData()!=null&&pendingCsv!=null){
    try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){
