@@ -6,9 +6,9 @@
 .voiceDock{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:flex-end;gap:8px;max-width:calc(100vw - 28px);pointer-events:none}.voiceDock>*{pointer-events:auto}.voiceDock .ptt{display:grid;place-items:center;flex:0 0 68px;width:68px;height:68px;min-width:68px;min-height:68px;border-radius:50%;padding:0;background:#235a90;border:2px solid #82bbff;color:#fff;box-shadow:0 4px 18px #0009;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}.ptt svg{width:30px;height:30px;pointer-events:none}.ptt .micOff{display:none}.ptt.off .micOff{display:block}.ptt.off{background:#344254;border-color:#9fb0c4}.ptt.talking{background:#157a45;border-color:#77e6a5;box-shadow:0 0 0 5px #77e6a544,0 4px 18px #0009}.ptt.receiving:not(.talking){border-color:#ffcf52;box-shadow:0 0 0 4px #ffcf5233,0 4px 18px #0009}.voiceDock .voiceBubble{max-width:min(220px,calc(100vw - 112px));background:#101923f5;border:1px solid var(--line);border-radius:12px;padding:7px 9px;box-shadow:0 4px 12px #0005}.voiceDock .voiceState{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.voiceDock .voiceState.live{color:#77e6a5}.voiceDock .voiceState.receiving{color:#ffcf52}.voiceDock .voiceHint{font-size:10px;color:var(--muted);margin-top:3px}.voiceDock .voiceActions{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.voiceDock button:not(.ptt){min-height:28px;font-size:11px;padding:4px 7px}.voiceDock .voiceActions button{border-radius:6px}.voiceFloating main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .duplexPort{min-width:0;background:#202c3b;border:1px solid var(--line);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:4px}.duplexPort .portNumber{font-size:12px;text-align:center;font-weight:800}.duplexPair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.duplexPair .port{min-width:0;min-height:44px;font-size:12px;padding:5px 1px;overflow-wrap:anywhere}.duplexPort .legacy{font-size:10px;color:#ffcf52;overflow-wrap:anywhere}.ports.duplexGrid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))!important}.rearPorts.duplexGrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}.rearPorts .duplexPair .port{min-height:64px}.duplexPort .sharedFiber{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .adminPair{padding:10px;margin-top:10px;border:1px solid var(--line);border-radius:9px;background:#101925}.adminPair.active{outline:2px solid var(--blue)}.adminPair h3{font-size:16px;margin:0;overflow-wrap:anywhere}.adminPair .row{justify-content:space-between}.adminPair .locline{overflow-wrap:anywhere}.adminPorts .port{pointer-events:none}.adminPair .muted{overflow-wrap:anywhere}.adminUnitGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:5px}.adminUnitGrid .duplexPort .port{display:block;text-align:center}.adminGroup{margin-top:12px}
-</style></head><body><header><small>FIBER OPERATIONS · V2.8</small><h1>Port Test</h1><p>52U MDF rack · 208 cassettes · 2,496 logical LC ports · 4,992 RX/TX paths</p></header>
+</style></head><body><header><small>FIBER OPERATIONS · V2.9</small><h1>Port Test</h1><p>52U MDF rack · 208 cassettes · 2,496 logical LC ports · 4,992 RX/TX paths</p></header>
 <main>
-<section id="profilePanel" class="panel" aria-label="User profile"><h2>Your profile</h2><label for="technicianName" class="muted">Your name</label><div class="row"><input id="technicianName" class="grow" maxlength="80" placeholder="Enter your name" autocomplete="name"><button id="saveName" class="primary">Save name</button></div><p id="profileStatus" class="muted" role="status">No account required. Your name is shared with your paired partner and supervisor group.</p></section>
+<section id="profilePanel" class="panel" aria-label="User profile"><h2>Your profile</h2><label for="technicianName" class="muted">Your name</label><div class="row"><input id="technicianName" class="grow" maxlength="80" placeholder="Enter your name" autocomplete="name"><button id="saveName" class="primary">Save name</button></div><p id="profileStatus" class="muted" role="status">No account required. Your name is shared with your paired partner and supervisor group.</p><div style="margin-top:12px"><label for="onlineUsers" class="muted">Other online users</label><div class="row"><select id="onlineUsers" class="grow" aria-label="Other online users"><option value="">No other users online</option></select><button id="refreshUsers">Refresh</button></div><label><input id="autoPairAvailable" type="checkbox" style="min-height:0"> Available for automatic pairing as User 1</label><p id="onlineUserInfo" class="muted" role="status">Join a supervisor group to see other technicians.</p><p id="autoPairStatus" class="muted" role="status" aria-live="polite"></p></div></section>
 <section id="pairingPanel" class="panel" aria-label="Pairing"><h2>Pair two technicians</h2><div class="row"><span id="role" class="status">Standalone tester</span><span class="grow"></span><button id="resync" hidden>Refresh live data</button><button id="leave" hidden>End session</button></div><p id="connection" role="status">Work offline or create a live testing session.</p><p id="pairNames" class="muted" aria-live="polite" hidden></p>
 <div id="pairActions" class="row"><button id="host" class="primary">User 1 · Start testing session</button><button id="join">User 2 · Join as viewer</button><button id="adminOpen">View all users</button></div>
 <div id="joinBox" hidden><p>Enter the tester's pairing code or invitation link.</p><div class="row"><input id="joinCode" class="grow" placeholder="Pairing code or link" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="connect" class="primary">Connect</button></div></div>
@@ -34,9 +34,11 @@ let local=new Uint8Array(TOTAL), remote=new Uint8Array(TOTAL), role="solo", sele
 const names=["A","B","C","D"];
 const WIRE=6;
 let remoteName="",savedName="";
+let directory=[],directorySource="",directorySelf="",directoryKey="",outgoingPair=null,incomingPair=null,pairRequestTimer=null,autoAvailable=false,adminDirectoryKey="",adminRequests=new Map();
 let syncAck=-1,lastSync=0,syncTimer=null,remotePairOnline=false,requestPending=false;
 const now=()=>Date.now();
 function syncUi(){
+ renderDirectory();
  $("pairNames").hidden=role==="solo";$("pairNames").textContent=role==="solo"?"":(role==="host"?"Tester: ":"Viewer: ")+(technicianName()||"Unnamed")+" · "+(role==="host"?"Viewer: ":"Tester: ")+(ready?(remoteName||"Unnamed"):"Not connected");
  $("resync").hidden=role==="solo"||!ready;
  $("syncInfo").textContent=role==="viewer"?(remoteRack?(ready?(now()-lastSync>12000?"Waiting for live refresh · last revision ":"Live rack received · revision ")+remoteRevision:"Offline · last received revision "+remoteRevision):ready?"Connected to tester; waiting for rack data…":"") :role==="host"&&ready?(syncAck===revision&&now()-lastSync<=12000?"Viewer synchronized · revision "+revision:"Waiting for viewer acknowledgment · revision "+revision):"";
@@ -150,7 +152,7 @@ const scroll=$("rack").scrollTop;$("rack").replaceChildren();for(let u=52;u>=1;u
 $("cassettes").replaceChildren();for(let c=0;c<4;c++){const section=document.createElement("div");section.className="cassette";const h=document.createElement("h2");h.textContent="Cassette "+names[c]+" · "+(side==="rear"?"Incoming fibers 01–12":"LC 01–12");section.append(h);if(side==="rear"){const key=(selected-1)*4+c;const row=document.createElement("div");row.className="row";const label=document.createElement("p");label.className="grow";label.textContent="Incoming trunk: "+(r.cassettes[key]||"Not labeled");row.append(label);if(!viewer){const edit=document.createElement("button");edit.textContent="Name trunk";edit.onclick=()=>openEditor("cassettes",key,"U"+selected+" Cassette "+names[c]+" · Incoming trunk");row.append(edit)}section.append(row)}const grid=document.createElement("div");grid.className="ports duplexGrid"+(side==="rear"?" rearPorts":"");for(let p=1;p<=12;p++){const box=document.createElement("div");box.className="duplexPort";const number=document.createElement("div");number.className="portNumber";number.textContent="LC "+String(p).padStart(2,"0");box.append(number);const pair=document.createElement("div");pair.className="duplexPair";const j=Math.floor(index(selected,c,p)/2);for(let d=0;d<2;d++){const i=index(selected,c,p,d),v=a[i],b=document.createElement("button");b.id="direction-"+i;b.className="port "+["idle","pass","fail"][v]+(highlight===i?" loc":"");b.textContent=d===0?"RX":"TX";const st=document.createElement("small");st.textContent=["—","✓","×"][v];b.append(st);if(side==="rear"){const l=document.createElement("small");l.className="rearLabel";l.textContent=r.directionFibers[i]||"Unlabeled";b.append(l)}b.setAttribute("aria-label",name(i)+" "+["untested","pass","fail"][v]+(highlight===i?", highlighted":""));b.disabled=role==="viewer"&&(!ready||!remoteRack);b.onclick=()=>choosePort(i);pair.append(b)}box.append(pair);if(r.legacyResults[j]){const l=document.createElement("div");l.className="legacy";l.textContent="Prior port: "+["Untested","Pass","Fail"][r.legacyResults[j]];box.append(l)}if(side==="rear"&&r.fibers[j]){const l=document.createElement("div");l.className="sharedFiber";l.textContent="Prior shared label: "+r.fibers[j];box.append(l)}grid.append(box)}section.append(grid);$("cassettes").append(section)}
 }
 function ui(){ $("role").textContent=role==="host"?"User 1 · Tester":role==="viewer"?"User 2 · Read-only viewer":"Standalone tester";$("pairActions").hidden=role!=="solo";if(role!=="solo")closeAdmin();$("leave").hidden=role==="solo";$("invite").hidden=role!=="host"||!activeCode;$("joinBox").hidden=true;render()}
-function cancel(){remoteName="";resetVoice();endSync();generation++;clearTimeout(timer);timer=null;const c=conn,p=peer;conn=null;peer=null;pending=null;ready=false;if(c)try{c.close()}catch(e){}if(p)try{p.destroy()}catch(e){}}
+function cancel(){remoteName="";if(role==="viewer")clearDirectory();resetVoice();endSync();generation++;clearTimeout(timer);timer=null;const c=conn,p=peer;conn=null;peer=null;pending=null;ready=false;if(c)try{c.close()}catch(e){}if(p)try{p.destroy()}catch(e){}}
 function end(){cancel();role="solo";activeCode="";remote.fill(0);remoteRack=null;remoteRevision=-1;highlight=null;closeEditor();ui();supervisorSnapshot();status("Session ended. Your local test results are preserved.")}
 function getCode(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("")}
 function parseCode(value){let x=value.trim();try{if(x.includes("://"))x=new URL(x).hash.replace(/^#join=/,"")}catch(e){}return /^[a-f0-9]{32}$/i.test(x)?x.toLowerCase():null}
@@ -161,10 +163,10 @@ p.on("connection",c=>{if(gen!==generation||next!=="host"||conn||pending||!c.meta
 p.on("disconnected",()=>{if(gen!==generation)return;if(!ready)status("Signaling disconnected. Trying to reconnect…");if(!p.destroyed)try{p.reconnect()}catch(e){}});
 p.on("error",e=>{if(gen!==generation)return;status("Connection issue: "+(e.type||"network error")+". End session and retry if needed.");});
 }
-function attach(c,gen){pending=c;c.on("open",()=>{if(gen!==generation||pending!==c){c.close();return}pending=null;conn=c;ready=true;remoteName="";resetVoice();beginSync();clearTimeout(timer);status(role==="host"?"Viewer connected · synchronizing":"Tester connected · waiting for rack data");if(role==="host"){snapshot();publishSupervisor({type:"pair-state",paired:true})}else send({type:"request"});send({type:"identity"});render()});
+function attach(c,gen){pending=c;c.on("open",()=>{if(gen!==generation||pending!==c){c.close();return}pending=null;conn=c;ready=true;remoteName="";resetVoice();beginSync();clearTimeout(timer);status(role==="host"?"Viewer connected · synchronizing":"Tester connected · waiting for rack data");if(role==="host"){snapshot();publishSupervisor({type:"pair-state",paired:true})}else send({type:"request"});send({type:"identity"});if(role==="host")relayDirectory();render()});
 c.on("data",m=>{
  if(gen!==generation||conn!==c||!ready||!m||m.v!==WIRE)return;
- lastSync=now();if(typeof m.senderName==="string"){const n=cleanLabel(m.senderName).slice(0,80);if(n!==remoteName){remoteName=n;syncUi();voiceUi();if(role==="host")publishSupervisor({type:"pair-state",paired:true})}}if(m.type==="identity")return;if(voiceMessage(m))return;
+ lastSync=now();if(typeof m.senderName==="string"){const n=cleanLabel(m.senderName).slice(0,80);if(n!==remoteName){remoteName=n;syncUi();voiceUi();if(role==="host")publishSupervisor({type:"pair-state",paired:true})}}if(m.type==="identity")return;if(m.type==="directory"){if(role==="viewer")receiveDirectory(m,"partner");return}if(voiceMessage(m))return;
  if(role==="host"){
   if(m.type==="request")snapshot();
   else if(m.type==="ack"&&m.rackId===activeRackId&&Number.isSafeInteger(m.revision)&&m.revision<=revision&&m.revision>=0){syncAck=Math.max(syncAck,m.revision);if(syncAck===revision)status("Viewer connected · live sync");syncUi()}
@@ -183,7 +185,7 @@ c.on("data",m=>{
  }else if(m.type==="highlight"&&remoteRack&&m.rackId===remoteRack.id&&(m.index===null||validIndex(m.index)))setHighlight(m.index,false)
  else if(m.type==="ping"||m.type==="pong"){if(!remoteRack||m.revision!==remoteRevision)send({type:"request"});else{if(m.type==="pong"&&m.rackId===remoteRack.id&&(m.highlight===null||validIndex(m.highlight))&&m.highlight!==highlight)setHighlight(m.highlight,false);ack()}}
 });
-function lost(){if(gen!==generation)return;if(pending===c)pending=null;if(conn===c){ready=false;remoteName="";resetVoice();endSync();conn=null;if(role==="host")publishSupervisor({type:"pair-state",paired:false})}status(role==="host"?"Viewer disconnected. Local testing continues; viewer can rejoin with the same code.":"Disconnected. Results may be stale. End session and rejoin.");render()}
+function lost(){if(gen!==generation)return;if(pending===c)pending=null;if(conn===c){ready=false;remoteName="";if(role==="viewer")clearDirectory();resetVoice();endSync();conn=null;if(role==="host")publishSupervisor({type:"pair-state",paired:false})}status(role==="host"?"Viewer disconnected. Local testing continues; viewer can rejoin with the same code.":"Disconnected. Results may be stale. End session and rejoin.");render()}
 c.on("close",lost);c.on("error",()=>{try{c.close()}catch(e){}lost()});}
 $("host").onclick=()=>startPeer("host",getCode());$("join").onclick=()=>{$("joinBox").hidden=!$("joinBox").hidden;$("joinCode").focus()};$("connect").onclick=()=>{const code=parseCode($("joinCode").value);if(!code){status("Invalid pairing code. Ask the tester for the full invitation.");return}startPeer("viewer",code)};$("joinCode").onkeydown=e=>{if(e.key==="Enter")$("connect").click()};$("leave").onclick=end;$("resync").onclick=()=>{if(role==="viewer")send({type:"request"});else if(role==="host")snapshot()};
 async function copy(text){try{await navigator.clipboard.writeText(text);status("Invitation copied. Share it only with your viewer.")}catch(e){prompt("Copy this invitation:",text)}}
@@ -259,11 +261,76 @@ let supervisorConn=null,supervisorCode="",supervisorAttempt=0,supervisorRetry=nu
 let adminPeer=null,adminCode="",adminGeneration=0,adminSessions=new Map(),adminSelected=null,adminUnit=52,adminWatch=null;
 function groupPeerId(code){return "port-test-supervisor-v6-"+code}
 function technicianName(){return savedName}
-function publishSupervisor(m){if(role==="viewer")return false;return sendWire(supervisorConn,{...m,technician:technicianName(),partner:role==="host"&&ready?remoteName:"",workMode:role==="host"&&ready?"paired":role==="host"?"waiting":"solo"})}
+function canAutoPair(){return autoAvailable&&!!savedName&&role==="solo"&&!outgoingPair&&!incomingPair}
+const directoryRoles={solo:"Standalone",waiting:"Waiting for partner",tester:"Paired tester",viewer:"Paired viewer",admin:"Supervisor"};
+function cleanDirectory(items){if(!Array.isArray(items))return [];const seen=new Set(),out=[];for(const x of items.slice(0,201)){if(!x||typeof x.id!=="string"||x.id.length>150||seen.has(x.id)||!["solo","waiting","tester","viewer","admin"].includes(x.kind))continue;seen.add(x.id);out.push({id:x.id,name:cleanLabel(x.name).slice(0,80),kind:x.kind,available:x.kind==="solo"&&x.available===true})}return out}
+function directoryRows(){
+ const out=directory.filter(x=>x.id!==directorySelf);
+ if(role==="host"&&ready&&!out.some(x=>x.id===directorySelf+":viewer"))out.push({id:"direct-partner",name:remoteName,kind:"viewer",available:false});
+ if(role==="viewer"&&ready&&!out.some(x=>x.id===directorySelf.replace(/:viewer$/,"")))out.push({id:"direct-partner",name:remoteName,kind:"tester",available:false});
+ return out.sort((a,b)=>(a.name||"Unnamed").localeCompare(b.name||"Unnamed")||a.id.localeCompare(b.id))
+}
+function renderDirectory(){
+ const select=$("onlineUsers"),rows=directoryRows(),old=select.value,key=JSON.stringify(rows);
+ if(key!==directoryKey){directoryKey=key;select.replaceChildren();const blank=document.createElement("option");blank.value="";blank.textContent=rows.length?rows.length+" other online user"+(rows.length===1?"":"s"):"No other users online";select.append(blank);for(const u of rows){const o=document.createElement("option");o.value=u.id;o.textContent=(u.name||"Unnamed")+" · "+(u.available?"Available to pair":directoryRoles[u.kind]);select.append(o)}select.value=rows.some(x=>x.id===old)?old:""}
+ const chosen=rows.find(x=>x.id===select.value);
+ $("autoPairAvailable").disabled=role!=="solo"||!!outgoingPair||!!incomingPair;$("autoPairAvailable").checked=autoAvailable;
+ $("onlineUserInfo").textContent=chosen?(chosen.name||"Unnamed")+" · "+(chosen.available?"Available for automatic pairing":directoryRoles[chosen.kind]):directorySource?rows.length+" other online · "+(role==="solo"?"Select an available user to pair automatically.":"Current session is protected from switching."):"Join a supervisor group to see other technicians.";
+}
+function clearDirectory(){directory=[];directorySelf="";directorySource="";directoryKey="";renderDirectory()}
+function receiveDirectory(m,source){
+ directory=cleanDirectory(m.users);directorySelf=typeof m.self==="string"?m.self.slice(0,150):"";directorySource=source;renderDirectory();if(role==="host"&&source==="group")relayDirectory()
+}
+function relayDirectory(){if(role==="host"&&ready&&directorySource==="group")send({type:"directory",users:directory,self:directorySelf+":viewer"})}
+function adminDirectory(){
+ const rows=[];for(const [id,v] of adminSessions){if(!v.online)continue;rows.push({id,name:v.technician,kind:v.paired?"tester":v.workMode==="waiting"?"waiting":"solo",available:!v.paired&&v.workMode==="solo"&&v.available===true});if(v.paired)rows.push({id:id+":viewer",name:v.partner,kind:"viewer",available:false})}
+ if(adminPeer&&adminPeer.open)rows.push({id:"supervisor",name:savedName||"Supervisor",kind:"admin",available:false});return rows
+}
+function broadcastDirectory(force=false){if(!adminPeer)return;const rows=adminDirectory(),key=JSON.stringify(rows);if(!force&&key===adminDirectoryKey)return;adminDirectoryKey=key;for(const [id,v] of adminSessions)if(v.online)sendWire(v.c,{type:"directory",users:rows,self:id});if(!supervisorConn?.open&&role==="solo")receiveDirectory({users:rows,self:"supervisor"},"admin")}
+function resetOutgoing(message){clearTimeout(pairRequestTimer);pairRequestTimer=null;outgoingPair=null;$("autoPairStatus").textContent=message;renderDirectory();supervisorSnapshot()}
+function chooseOnlineUser(id){
+ const user=directoryRows().find(x=>x.id===id);if(!user)return;renderDirectory();
+ if(!user.available||role!=="solo"||outgoingPair||incomingPair){$("autoPairStatus").textContent="This user is not available for a new pairing.";return}
+ if(!savedName){$("autoPairStatus").textContent="Save your name before pairing.";return}
+ if(directorySource!=="group"||!supervisorConn?.open){$("autoPairStatus").textContent="Join the same supervisor group to pair by name.";return}
+ const request=getCode();outgoingPair={request,target:id};$("autoPairStatus").textContent="Connecting to "+(user.name||"technician")+"…";renderDirectory();supervisorSnapshot();
+ if(!sendWire(supervisorConn,{type:"pair-request",request,target:id})){resetOutgoing("Could not send pairing request.");return}
+ pairRequestTimer=setTimeout(()=>{if(outgoingPair?.request===request)resetOutgoing("Pairing request timed out. Try again.")},30000)
+}
+function receiveAutoInvite(m){
+ if(typeof m.request!=="string"||!/^[a-f0-9]{32}$/.test(m.request))return;
+ if(!canAutoPair()){sendWire(supervisorConn,{type:"pair-decline",request:m.request});return}
+ incomingPair={request:m.request};const code=getCode();$("autoPairStatus").textContent="Pairing with "+(cleanLabel(m.name)||"technician")+" as User 1…";
+ startPeer("host",code);const p=peer;
+ if(!p){incomingPair=null;sendWire(supervisorConn,{type:"pair-decline",request:m.request});return}
+ function finish(){if(incomingPair?.request!==m.request||role!=="host"||peer!==p)return;incomingPair=null;sendWire(supervisorConn,{type:"pair-ready",request:m.request,code});renderDirectory()}
+ if(p.open)finish();else p.on("open",finish);
+ setTimeout(()=>{if(incomingPair?.request===m.request){incomingPair=null;sendWire(supervisorConn,{type:"pair-decline",request:m.request});$("autoPairStatus").textContent="Automatic pairing timed out.";renderDirectory()}},25000)
+}
+function receiveAutoResult(m){
+ if(!outgoingPair||m.request!==outgoingPair.request)return;
+ if(m.type==="pair-failed"){resetOutgoing(cleanLabel(m.message)||"User is no longer available.");return}
+ const code=parseCode(typeof m.code==="string"?m.code:"");if(m.type!=="pair-result"||!code||role!=="solo")return;
+ resetOutgoing("Pairing automatically as User 2…");startPeer("viewer",code)
+}
+function adminPairMessage(id,item,m){
+ if(m.type==="pair-request"){
+  const target=adminSessions.get(m.target),req=m.request;
+  if(typeof req!=="string"||!/^[a-f0-9]{32}$/.test(req)||adminRequests.has(req)||!item.online||item.workMode!=="solo"||!item.technician||m.target===id||!target?.online||target.workMode!=="solo"||!target.available||[...adminRequests.values()].some(x=>x.from===id||x.to===id||x.from===m.target||x.to===m.target)){sendWire(item.c,{type:"pair-failed",request:req,message:"That user is no longer available."});return true}
+  const entry={from:id,to:m.target,expires:now()+30000};adminRequests.set(req,entry);if(!sendWire(target.c,{type:"pair-invite",request:req,name:item.technician})){adminRequests.delete(req);sendWire(item.c,{type:"pair-failed",request:req,message:"Could not reach that user."})}return true
+ }
+ if(m.type==="pair-ready"||m.type==="pair-decline"){
+  const entry=adminRequests.get(m.request);if(!entry||entry.to!==id)return true;
+  adminRequests.delete(m.request);const requester=adminSessions.get(entry.from);if(!requester?.online)return true;
+  const code=parseCode(typeof m.code==="string"?m.code:"");if(m.type==="pair-ready"&&code&&now()<=entry.expires&&requester.workMode==="solo")sendWire(requester.c,{type:"pair-result",request:m.request,code});else sendWire(requester.c,{type:"pair-failed",request:m.request,message:"That user is no longer available."});return true
+ }
+ return false
+}
+function publishSupervisor(m){if(role==="viewer")return false;return sendWire(supervisorConn,{...m,technician:technicianName(),available:canAutoPair(),partner:role==="host"&&ready?remoteName:"",workMode:role==="host"&&ready?"paired":role==="host"?"waiting":"solo"})}
 function supervisorSnapshot(){if(role==="viewer")return;const r=currentRack();if(!r)return;publishSupervisor({type:"snapshot",revision,rack:{...r,results:Array.from(local)},highlight,paired:role==="host"&&ready})}
 function stopSupervisor(){
  supervisorAttempt++;clearTimeout(supervisorRetry);supervisorRetry=null;
- const c=supervisorConn,p=supervisorPeer;supervisorConn=null;supervisorPeer=null;supervisorCode="";
+ const c=supervisorConn,p=supervisorPeer;supervisorConn=null;supervisorPeer=null;supervisorCode="";if(directorySource==="group")clearDirectory();if(outgoingPair)resetOutgoing("Supervisor connection closed.");
  if(c)try{c.close()}catch(e){}if(p)try{p.destroy()}catch(e){}
  $("supervisorStop").hidden=true;$("supervisorStatus").textContent="Optional: enter a code from View all users. Pairing is not required."
 }
@@ -291,8 +358,8 @@ function connectSupervisor(code){
    let c;try{c=p.connect(groupPeerId(code),{reliable:true,serialization:"binary",metadata:{version:WIRE,role:"supervisor-feed"}})}catch(e){retryConnection();return}
    supervisorConn=c;
    c.on("open",()=>{if(!isCurrent()||supervisorConn!==c){c.close();return}clearTimeout(supervisorRetry);$("supervisorStatus").textContent="Sharing live work with supervisor · pairing optional.";supervisorSnapshot()});
-   c.on("data",m=>{if(!isCurrent()||supervisorConn!==c||!m||m.v!==WIRE)return;if(m.type==="request")supervisorSnapshot()});
-   function lost(){if(!isCurrent()||supervisorConn!==c)return;supervisorConn=null;try{c.close()}catch(e){}retryConnection()}
+   c.on("data",m=>{if(!isCurrent()||supervisorConn!==c||!m||m.v!==WIRE)return;if(m.type==="request")supervisorSnapshot();else if(m.type==="directory")receiveDirectory(m,"group");else if(m.type==="pair-invite")receiveAutoInvite(m);else if(m.type==="pair-result"||m.type==="pair-failed")receiveAutoResult(m)});
+   function lost(){if(!isCurrent()||supervisorConn!==c)return;supervisorConn=null;if(directorySource==="group")clearDirectory();if(outgoingPair)resetOutgoing("Supervisor disconnected.");try{c.close()}catch(e){}retryConnection()}
    c.on("close",lost);c.on("error",lost);
    supervisorRetry=setTimeout(()=>{if(isCurrent()&&supervisorConn===c&&!c.open)lost()},15000)
   }
@@ -305,27 +372,27 @@ function connectSupervisor(code){
  }
  openPeer()
 }
-function closeAdmin(){adminGeneration++;clearInterval(adminWatch);adminWatch=null;const p=adminPeer;adminPeer=null;adminCode="";for(const v of adminSessions.values())try{v.c.close()}catch(e){}adminSessions.clear();adminSelected=null;if(p)try{p.destroy()}catch(e){}$("adminPanel").hidden=true;$("adminStart").hidden=false;$("adminCopy").hidden=true;$("adminCode").textContent="";$("adminState").textContent="Start a monitoring group to receive live sessions.";renderAdmin()}
+function closeAdmin(){adminGeneration++;clearInterval(adminWatch);adminWatch=null;const p=adminPeer;adminPeer=null;adminCode="";for(const v of adminSessions.values())try{v.c.close()}catch(e){}adminSessions.clear();adminRequests.clear();adminDirectoryKey="";if(directorySource==="admin")clearDirectory();adminSelected=null;if(p)try{p.destroy()}catch(e){}$("adminPanel").hidden=true;$("adminStart").hidden=false;$("adminCopy").hidden=true;$("adminCode").textContent="";$("adminState").textContent="Start a monitoring group to receive live sessions.";renderAdmin()}
 function startAdmin(){
  if(role!=="solo"||adminPeer)return;if(typeof Peer!=="function"){$("adminState").textContent="Pairing library unavailable. Reload with internet access.";return}
  adminCode=getCode();const gen=++adminGeneration;const p=new Peer(groupPeerId(adminCode),{debug:0});adminPeer=p;$("adminStart").hidden=true;$("adminState").textContent="Opening supervisor group…";
- p.on("open",()=>{if(gen!==adminGeneration)return;$("adminCode").textContent=adminCode;$("adminCopy").hidden=false;$("adminState").textContent="Ready. Share this code with each tester."});
+ p.on("open",()=>{if(gen!==adminGeneration)return;$("adminCode").textContent=adminCode;$("adminCopy").hidden=false;$("adminState").textContent="Ready. Share this code with each tester.";broadcastDirectory(true)});
  p.on("connection",c=>{
   if(gen!==adminGeneration||!c.metadata||c.metadata.version!==WIRE||c.metadata.role!=="supervisor-feed"||adminSessions.size>=100&&!adminSessions.has(c.peer)){c.close();return}
   const old=adminSessions.get(c.peer);if(old&&old.online){c.close();return}
-  const item={c,online:false,paired:false,technician:"",partner:"",workMode:"",rack:null,revision:-1,highlight:null,last:0};adminSessions.set(c.peer,item);
-  c.on("open",()=>{if(gen!==adminGeneration||adminSessions.get(c.peer)!==item)return;item.online=true;item.last=now();sendWire(c,{type:"request"});renderAdmin()});
-  c.on("data",m=>{if(gen!==adminGeneration||adminSessions.get(c.peer)!==item||!m||m.v!==WIRE)return;item.last=now();if(typeof m.technician==="string")item.technician=cleanLabel(m.technician).slice(0,80);if(typeof m.partner==="string")item.partner=cleanLabel(m.partner).slice(0,80);if(["solo","waiting","paired"].includes(m.workMode))item.workMode=m.workMode;if(m.type==="snapshot"&&Number.isSafeInteger(m.revision)&&m.revision>=item.revision){const rack=normalizeRack(m.rack);if(!rack||!validResults(m.rack.results))return;item.rack=rack;item.revision=m.revision;item.highlight=validIndex(m.highlight)?m.highlight:null;if(typeof m.paired==="boolean")item.paired=m.paired}
+  const item={c,online:false,paired:false,technician:"",partner:"",available:false,workMode:"",rack:null,revision:-1,highlight:null,last:0};adminSessions.set(c.peer,item);
+  c.on("open",()=>{if(gen!==adminGeneration||adminSessions.get(c.peer)!==item)return;item.online=true;item.last=now();sendWire(c,{type:"request"});broadcastDirectory(true);renderAdmin()});
+  c.on("data",m=>{if(gen!==adminGeneration||adminSessions.get(c.peer)!==item||!m||m.v!==WIRE)return;item.last=now();if(adminPairMessage(c.peer,item,m))return;if(typeof m.available==="boolean")item.available=m.available;if(typeof m.technician==="string")item.technician=cleanLabel(m.technician).slice(0,80);if(typeof m.partner==="string")item.partner=cleanLabel(m.partner).slice(0,80);if(["solo","waiting","paired"].includes(m.workMode))item.workMode=m.workMode;if(m.type==="snapshot"&&Number.isSafeInteger(m.revision)&&m.revision>=item.revision){const rack=normalizeRack(m.rack);if(!rack||!validResults(m.rack.results))return;item.rack=rack;item.revision=m.revision;item.highlight=validIndex(m.highlight)?m.highlight:null;if(typeof m.paired==="boolean")item.paired=m.paired}
   else if(m.type==="result"&&item.rack&&m.rackId===item.rack.id&&validIndex(m.index)&&[0,1,2].includes(m.value)){if(m.revision===item.revision+1){item.rack.results[m.index]=m.value;item.revision=m.revision}else if(m.revision>item.revision)sendWire(c,{type:"request"})}
   else if(m.type==="highlight"&&item.rack&&m.rackId===item.rack.id&&(m.index===null||validIndex(m.index)))item.highlight=m.index;
   else if(m.type==="pair-state"&&typeof m.paired==="boolean")item.paired=m.paired;
-  if(!adminSelected&&item.rack)adminSelected=c.peer;if(adminSelected===c.peer&&item.highlight!==null&&$("adminFollow").checked)adminUnit=decode(item.highlight).u;renderAdmin()});
-  function lost(){if(gen!==adminGeneration||adminSessions.get(c.peer)!==item)return;item.online=false;item.paired=false;renderAdmin()}
+  if(!adminSelected&&item.rack)adminSelected=c.peer;if(adminSelected===c.peer&&item.highlight!==null&&$("adminFollow").checked)adminUnit=decode(item.highlight).u;broadcastDirectory();renderAdmin()});
+  function lost(){if(gen!==adminGeneration||adminSessions.get(c.peer)!==item)return;item.online=false;item.paired=false;item.available=false;broadcastDirectory();renderAdmin()}
   c.on("close",lost);c.on("error",lost);
  });
  p.on("disconnected",()=>{if(gen===adminGeneration&&!p.destroyed)try{p.reconnect()}catch(e){}});
  p.on("error",e=>{if(gen===adminGeneration)$("adminState").textContent="Supervisor connection issue: "+(e.type||"network error")});
- adminWatch=setInterval(()=>{if(gen!==adminGeneration)return;for(const item of adminSessions.values())if(item.online){if(now()-item.last>20000){item.online=false;try{item.c.close()}catch(e){}}else sendWire(item.c,{type:"request"})}renderAdmin()},6000)
+ adminWatch=setInterval(()=>{if(gen!==adminGeneration)return;for(const item of adminSessions.values())if(item.online){if(now()-item.last>20000){item.online=false;try{item.c.close()}catch(e){}}else sendWire(item.c,{type:"request"})}for(const [req,entry] of adminRequests)if(now()>entry.expires){adminRequests.delete(req);const v=adminSessions.get(entry.from);if(v?.online)sendWire(v.c,{type:"pair-failed",request:req,message:"Pairing request timed out."})}broadcastDirectory(true);renderAdmin()},6000)
 }
 function adminName(i,r){const d=decode(i);return "U"+d.u+(r.units[d.u-1]?" ("+r.units[d.u-1]+")":"")+" / "+d.c+" / LC "+String(d.p).padStart(2,"0")+" / "+d.d}
 function counts(a){let pass=0,fail=0;for(const v of a){if(v===1)pass++;else if(v===2)fail++}return {pass,fail}}
@@ -337,9 +404,10 @@ function renderAdmin(){
  const item=adminSessions.get(adminSelected);$("adminDetail").hidden=!item?.rack;if(!item?.rack)return;const r=item.rack;$("adminDetailTitle").textContent=(item.technician?item.technician+" · ":"")+r.title+" · read-only";$("adminUnit").value=adminUnit;$("adminLocate").textContent=item.highlight===null?"No port highlighted":"Locate: "+adminName(item.highlight,r);
  const ports=$("adminPorts");ports.replaceChildren();for(let c=0;c<4;c++){const section=document.createElement("div");section.className="cassette adminGroup";const title=document.createElement("h2");title.textContent="U"+adminUnit+" · Cassette "+names[c];section.append(title);const grid=document.createElement("div");grid.className="adminUnitGrid adminPorts";for(let p=1;p<=12;p++){const card=document.createElement("div");card.className="duplexPort";const n=document.createElement("div");n.className="portNumber";n.textContent="LC "+String(p).padStart(2,"0");card.append(n);const pair=document.createElement("div");pair.className="duplexPair";for(let d=0;d<2;d++){const i=index(adminUnit,c,p,d),value=r.results[i];const tile=document.createElement("span");tile.className="port "+["idle","pass","fail"][value]+(item.highlight===i?" loc":"");tile.textContent=(d===0?"RX":"TX")+" "+["—","✓","×"][value];pair.append(tile)}card.append(pair);grid.append(card)}section.append(grid);ports.append(section)}
 }
-$("adminOpen").onclick=()=>{$("adminPanel").hidden=false;renderAdmin()};$("adminClose").onclick=closeAdmin;$("adminStart").onclick=startAdmin;$("adminCopy").onclick=async()=>{try{await navigator.clipboard.writeText(adminCode);$("adminState").textContent="Group code copied."}catch(e){$("adminState").textContent="Select and copy the group code above."}};$("supervisorConnect").onclick=()=>{const code=parseCode($("supervisorInput").value);if(!code){$("supervisorStatus").textContent="Enter a valid 32-character group code.";return}connectSupervisor(code)};$("supervisorStop").onclick=stopSupervisor;function saveUserName(){const value=cleanLabel($("technicianName").value).slice(0,80);try{localStorage.setItem("port-test-technician-name",value)}catch(e){$("profileStatus").textContent="Name could not be saved on this device. Try again.";return false}savedName=value;$("technicianName").value=value;$("profileStatus").textContent=value?"Saved as "+value+". Your name is shared with your partner and supervisor group.":"Name cleared. You will appear as unnamed.";syncUi();send({type:"identity"});supervisorSnapshot();return true}
+$("adminOpen").onclick=()=>{$("adminPanel").hidden=false;renderAdmin()};$("adminClose").onclick=closeAdmin;$("adminStart").onclick=startAdmin;$("adminCopy").onclick=async()=>{try{await navigator.clipboard.writeText(adminCode);$("adminState").textContent="Group code copied."}catch(e){$("adminState").textContent="Select and copy the group code above."}};$("supervisorConnect").onclick=()=>{const code=parseCode($("supervisorInput").value);if(!code){$("supervisorStatus").textContent="Enter a valid 32-character group code.";return}connectSupervisor(code)};$("supervisorStop").onclick=stopSupervisor;function saveUserName(){const value=cleanLabel($("technicianName").value).slice(0,80);try{localStorage.setItem("port-test-technician-name",value)}catch(e){$("profileStatus").textContent="Name could not be saved on this device. Try again.";return false}savedName=value;$("technicianName").value=value;$("profileStatus").textContent=value?"Saved as "+value+". Your name is shared with your partner and supervisor group.":"Name cleared. You will appear as unnamed.";syncUi();send({type:"identity"});supervisorSnapshot();broadcastDirectory();return true}
 $("saveName").onclick=saveUserName;$("technicianName").onchange=saveUserName;$("technicianName").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();saveUserName()}};
 try{savedName=cleanLabel(localStorage.getItem("port-test-technician-name")||"").slice(0,80);$("technicianName").value=savedName;if(savedName)$("profileStatus").textContent="Saved as "+savedName+". Your name is shared with your partner and supervisor group."}catch(e){}
+$("onlineUsers").onchange=()=>chooseOnlineUser($("onlineUsers").value);$("refreshUsers").onclick=()=>{supervisorSnapshot();if(adminPeer)broadcastDirectory(true);if(role==="viewer")send({type:"request"});renderDirectory()};$("autoPairAvailable").onchange=()=>{autoAvailable=$("autoPairAvailable").checked;supervisorSnapshot();renderDirectory()};
 for(let u=52;u>=1;u--){const o=document.createElement("option");o.value=u;o.textContent="U"+u;$("adminUnit").append(o)}$("adminUnit").onchange=()=>{adminUnit=Number($("adminUnit").value);$("adminFollow").checked=false;renderAdmin()};$("adminFollow").onchange=()=>{const item=adminSessions.get(adminSelected);if($("adminFollow").checked&&item?.highlight!=null)adminUnit=decode(item.highlight).u;renderAdmin()};
 persistProfiles();ui();const inviteCode=parseCode(location.hash.replace(/^#join=/,""));if(inviteCode){$("joinBox").hidden=false;$("joinCode").value=inviteCode;status("Invitation received. Tap Connect to join as viewer.")}if("serviceWorker" in navigator&&location.protocol==="https:"&&location.hostname!=="appassets.androidplatform.net")navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script></body></html>
