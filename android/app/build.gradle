@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.mdf.racktracker'
  compileSdk 35
- defaultConfig { applicationId 'com.mdf.racktracker'; minSdk 24; targetSdk 35; versionCode 8; versionName '2.6' }
+ defaultConfig { applicationId 'com.mdf.racktracker'; minSdk 24; targetSdk 35; versionCode 9; versionName '2.7' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/portAssets')
 }
