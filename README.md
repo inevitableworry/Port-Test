@@ -1,4 +1,4 @@
-# Port Test v2.7
+# Port Test v2.8
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
 
@@ -21,6 +21,9 @@ Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 
 ## RX and TX tracking
 Every logical LC port has two independently selectable directions: RX (receive) and TX (transmit). This provides 96 directional paths per U, 24 per cassette and 4,992 per rack. Front testing, rear labels, directional highlights, synchronization and CSV export all distinguish RX from TX. Direction labels are logical relative to the connected equipment; verify actual connector type, fiber count and polarity before assigning them.
 Existing port-only pass/fail and shared fiber labels are preserved as prior values. New directional results start untested because earlier records did not identify which direction was tested. Statistics count directional tests only. Both devices should update to v2.5; the v2.4 wire protocol is unchanged.
+
+## User profiles (v2.8)
+Every user can enter or edit their name in the **Your profile** panel at the top. The name is saved locally on their device, automatically restored on reload, and shared with their paired partner and authorized supervisor group. User 1 and User 2 see one another's names in their session, and the supervisor sees both names on the pair card. Standalone workers retain their individual names. No login is required; names are self-reported, not verified identities. Existing wire protocol and rack data are unchanged.
 
 ## Supervisor monitoring for all users (v2.7)
 On the admin device, open **View all users** and start monitoring. Any standalone tester or User 1 can enter the shared supervisor group code under Supervisor monitoring without pairing with User 2. An optional technician name identifies their feed. The dashboard shows paired, waiting-for-viewer, standalone and disconnected states, with the active rack's live RX/TX pass/fail results and locate highlights. Monitoring uses an independent peer connection and continues when a tester starts or ends pairing. Joining as User 2 stops sharing local tester work. Stop sharing disconnects the feed. No account or login required; workers must opt in with the group code and stay online. Existing wire protocol and local data remain compatible.
