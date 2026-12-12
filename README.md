@@ -1,4 +1,11 @@
-# Port Test v3.8
+# Port Test v3.9
+
+## Direct Android Wi-Fi diagnostic (v3.9)
+In the native Android APK, open Testing → Enable Fluke integration → Direct Wi-Fi to Android (diagnostic) → Test direct Wi-Fi. Connect the phone and Versiv 2 **main** to the same employer-approved Wi-Fi, then obtain the tester's IP under Tools → Network. Enter its private IPv4 address in the native dialog. Leave the optional TCP port blank unless Fluke confirms a specific port for your firmware. The app checks only that explicitly entered host on the phone's Wi-Fi subnet; it does not scan the network, send application commands, authenticate or change tester settings. A response is not proof of tester identity or a working test result connection. No response is inconclusive. Keep the tester idle while checking.
+
+Fluke documents [local IP result transfer to LinkWare PC](https://www.flukenetworks.com/knowledge-base/linkwaretm-pc-10x/connect-versiv-ip-address) and [secure Versiv 2 network connectivity in LinkWare PC 11.8](https://www.flukenetworks.com/knowledge-base/release-notes-linkware-pc). No supported Android SDK or local result-transfer protocol has been verified, so direct automatic RX/TX downloads are not implemented. Do not bypass tester authentication or site network controls. The web browser displays setup information but cannot invoke the native diagnostic. Manual testing, authorized adapter integration and CSV import are unchanged.
+
+Build/download the Android APK from [GitHub Actions](https://github.com/inevitableworry/Port-Test/actions/workflows/android.yml). The APK is not hardware-tested; Android network permission policies and Wi-Fi client isolation can affect results.
 
 ## Optional Fluke Versiv 2 integration (v3.8)
 Manual RX/TX testing remains the default. In Testing, assign a building and MDF room, select your rack, and turn on **Enable Fluke integration**. Download the cable ID list and use those exact IDs in your authorized LinkWare project. IDs are unique to the browser and rack; keep using the same browser and preserve its local storage. Odd-numbered fibers are RX and even-numbered fibers are TX within each U, subject to physical polarity verification. Never assign a duplex overall result to both fibers unless individual results are established.
