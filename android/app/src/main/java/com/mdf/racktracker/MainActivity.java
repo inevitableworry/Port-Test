@@ -11,23 +11,16 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import androidx.webkit.JavaScriptReplyProxy;
 import android.app.AlertDialog;
-import android.net.ConnectivityManager;
-import android.net.Network;
-import android.net.NetworkCapabilities;
-import android.net.LinkProperties;
-import android.net.LinkAddress;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.text.InputType;
-import java.net.InetAddress;
-import java.net.Inet4Address;
-import java.net.NetworkInterface;
-import java.net.InetSocketAddress;
-import java.net.Socket;
+import android.bluetooth.*;
+import android.bluetooth.le.*;
+import android.os.Handler;
+import android.os.Looper;
+import android.content.pm.PackageManager;
+import android.Manifest;
 import java.util.Collections;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -36,77 +29,92 @@ public final class MainActivity extends Activity {
  private ValueCallback<android.net.Uri[]> pendingImport;
  private PermissionRequest pendingMic;
  private String pendingCsv;
- private final ExecutorService flukeWorker=Executors.newSingleThreadExecutor();
- private boolean flukeBusy=false, destroyed=false;
- private String lastFlukeIp="";
- private String lastFlukePort="";
- private void replyFluke(JavaScriptReplyProxy reply,String code){
-  if(!destroyed)try{reply.postMessage(code);}catch(RuntimeException ignored){}
+ private static final int BLE_PERMISSION=104;
+ private final Handler bleHandler=new Handler(Looper.getMainLooper());
+ private final LinkedHashMap<String,BluetoothDevice> bleDevices=new LinkedHashMap<>();
+ private BluetoothLeScanner bleScanner;
+ private ScanCallback bleScan;
+ private BluetoothGatt bleGatt;
+ private AlertDialog bleChooser;
+ private JavaScriptReplyProxy bleReply;
+ private boolean bleSpanish=false,destroyed=false,blePendingPermission=false;
+ private int bleGeneration=0;
+ private void bleSend(String code){
+  if(!destroyed&&bleReply!=null)try{bleReply.postMessage(code);}catch(RuntimeException ignored){}
  }
- private static Inet4Address localIpv4(String input) throws Exception {
-  String[] parts=input.split("\\.",-1);
-  if(parts.length!=4)throw new IllegalArgumentException();
-  byte[] bytes=new byte[4];
-  for(int i=0;i<4;i++){
-   if(!parts[i].matches("0|[1-9][0-9]{0,2}"))throw new IllegalArgumentException();
-   int n=Integer.parseInt(parts[i]);if(n>255)throw new IllegalArgumentException();bytes[i]=(byte)n;
-  }
-  Inet4Address a=(Inet4Address)InetAddress.getByAddress(bytes);
-  if(!a.isSiteLocalAddress())throw new IllegalArgumentException();
-  return a;
+ private String[] blePermissions(){
+  return Build.VERSION.SDK_INT>=31?new String[]{Manifest.permission.BLUETOOTH_SCAN,Manifest.permission.BLUETOOTH_CONNECT}:new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
  }
- private static boolean sameSubnet(InetAddress a,LinkAddress b){
-  if(!(b.getAddress() instanceof Inet4Address)||b.getAddress().equals(a))return false;
-  int prefix=b.getPrefixLength();if(prefix<1||prefix>30)return false;
-  byte[] x=a.getAddress(),y=b.getAddress().getAddress();
-  int n=0,m=0;for(int i=0;i<4;i++){n=(n<<8)|(x[i]&255);m=(m<<8)|(y[i]&255);}
-  int mask=-1<<(32-prefix),host=n&~mask;
-  return (n&mask)==(m&mask)&&host!=0&&host!=~mask;
+ private boolean bleAllowed(){for(String p:blePermissions())if(checkSelfPermission(p)!=PackageManager.PERMISSION_GRANTED)return false;return true;}
+ private void bleStopScan(){
+  if(bleScanner!=null&&bleScan!=null)try{bleScanner.stopScan(bleScan);}catch(Exception ignored){}
+  bleScanner=null;bleScan=null;
  }
- private void showFlukeDialog(JavaScriptReplyProxy reply,boolean spanish){
-  if(destroyed||flukeBusy){replyFluke(reply,"busy");return;}
-  flukeBusy=true;
-  LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
-  int pad=(int)(20*getResources().getDisplayMetrics().density);panel.setPadding(pad,0,pad,0);
-  TextView help=new TextView(this);help.setText(spanish?"Usa solo un equipo y red autorizados. Introduce la IP de Tools > Network. Puerto TCP opcional: solo si Fluke lo ha confirmado. No se descargan resultados.":"Use only an authorized tester and network. Enter the IP from Tools > Network. Optional TCP port: only if confirmed by Fluke. No test results are downloaded.");panel.addView(help);
-  EditText ip=new EditText(this);ip.setSingleLine(true);ip.setInputType(InputType.TYPE_CLASS_PHONE);ip.setHint("192.168.1.50");ip.setText(lastFlukeIp);panel.addView(ip);
-  EditText port=new EditText(this);port.setSingleLine(true);port.setInputType(InputType.TYPE_CLASS_NUMBER);port.setHint(spanish?"Puerto TCP (opcional)":"TCP port (optional)");port.setText(lastFlukePort);panel.addView(port);
-  AlertDialog dialog=new AlertDialog.Builder(this).setTitle(spanish?"Prueba Wi-Fi directa":"Direct Wi-Fi test").setView(panel)
-   .setNegativeButton(spanish?"Cancelar":"Cancel",(d,w)->{flukeBusy=false;replyFluke(reply,"cancelled");})
-   .setPositiveButton(spanish?"Probar":"Test",null).create();
-  dialog.setOnCancelListener(d->{flukeBusy=false;replyFluke(reply,"cancelled");});
-  dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-   try{
-    Inet4Address address=localIpv4(ip.getText().toString().trim());
-    String p=port.getText().toString().trim();
-    int tcp=p.isEmpty()?0:Integer.parseInt(p);
-    if(!p.isEmpty()&&(tcp<1||tcp>65535))throw new IllegalArgumentException();
-    lastFlukeIp=address.getHostAddress();lastFlukePort=p;dialog.dismiss();replyFluke(reply,"testing");
-    flukeWorker.execute(()->{String result=probeFluke(address,tcp);runOnUiThread(()->{flukeBusy=false;replyFluke(reply,result);});});
-   }catch(Exception e){ip.setError(spanish?"IP privada y puerto válidos requeridos":"Enter a valid private IPv4 address and optional port");}
-  }));dialog.show();
+ private void bleClose(boolean notify){
+  bleGeneration++;blePendingPermission=false;bleStopScan();
+  if(bleChooser!=null){AlertDialog d=bleChooser;bleChooser=null;d.dismiss();}
+  BluetoothGatt g=bleGatt;bleGatt=null;
+  if(g!=null){try{g.disconnect();}catch(Exception ignored){}try{g.close();}catch(Exception ignored){}}
+  bleDevices.clear();if(notify)bleSend("disconnected");
  }
- private String probeFluke(Inet4Address address,int port){
+ private void bleBegin(JavaScriptReplyProxy reply,boolean spanish){
+  if(destroyed)return;
+  bleClose(false);bleReply=reply;bleSpanish=spanish;
+  if(!bleAllowed()){blePendingPermission=true;bleSend("permission_prompt");requestPermissions(blePermissions(),BLE_PERMISSION);return;}
+  bleStartScan();
+ }
+ private void bleStartScan(){
+  final int generation=bleGeneration;
   try{
-   ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
-   Network selected=null;LinkProperties link=null;
-   for(Network n:cm.getAllNetworks()){
-    NetworkCapabilities caps=cm.getNetworkCapabilities(n);
-    LinkProperties lp=cm.getLinkProperties(n);
-    if(caps==null||lp==null||!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)||caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN))continue;
-    for(LinkAddress la:lp.getLinkAddresses())if(sameSubnet(address,la)){selected=n;link=lp;break;}
-    if(selected!=null)break;
-   }
-   if(selected==null||link==null)return "no_wifi_route";
-   if(port!=0){
-    try(Socket sock=selected.getSocketFactory().createSocket()){
-     sock.connect(new InetSocketAddress(address,port),3500);return "tcp_open";
-    }catch(java.net.ConnectException e){return "tcp_refused";}catch(java.net.SocketTimeoutException e){return "no_response";}
-   }
-   NetworkInterface nic=NetworkInterface.getByName(link.getInterfaceName());
-   if(nic==null)return "no_wifi_route";
-   return address.isReachable(nic,1,3500)?"reachable":"no_response";
-  }catch(SecurityException e){return "permission";}catch(Exception e){return "error";}
+   BluetoothManager manager=(BluetoothManager)getSystemService(BLUETOOTH_SERVICE);
+   BluetoothAdapter adapter=manager==null?null:manager.getAdapter();
+   if(adapter==null){bleSend("unsupported");return;}
+   if(!adapter.isEnabled()){bleSend("bluetooth_off");return;}
+   bleScanner=adapter.getBluetoothLeScanner();
+   if(bleScanner==null){bleSend("bluetooth_off");return;}
+   bleDevices.clear();
+   bleScan=new ScanCallback(){
+    @Override public void onScanResult(int type,ScanResult result){runOnUiThread(()->{
+     if(generation!=bleGeneration||bleScan!=this||result==null||result.getDevice()==null)return;
+     BluetoothDevice d=result.getDevice();if(bleDevices.size()<100||bleDevices.containsKey(d.getAddress()))bleDevices.put(d.getAddress(),d);
+    });}
+    @Override public void onScanFailed(int error){runOnUiThread(()->{if(generation==bleGeneration&&bleScan==this){bleStopScan();bleSend("scan_failed");}});}
+   };
+   bleScanner.startScan(bleScan);bleSend("scanning");
+   bleHandler.postDelayed(()->{if(generation==bleGeneration&&bleScan!=null){bleStopScan();blePick(generation);}},8000);
+  }catch(SecurityException e){bleStopScan();bleSend("permission_denied");}catch(Exception e){bleStopScan();bleSend("scan_failed");}
+ }
+ private void blePick(int generation){
+  if(destroyed||generation!=bleGeneration)return;
+  if(bleDevices.isEmpty()){bleSend("not_found");return;}
+  List<BluetoothDevice> devices=new ArrayList<>(bleDevices.values());String[] labels=new String[devices.size()];
+  try{for(int i=0;i<devices.size();i++){BluetoothDevice d=devices.get(i);String n=d.getName();labels[i]=(n==null||n.isEmpty()?(bleSpanish?"Sin nombre":"Unnamed"):n)+" • "+d.getAddress();}}
+  catch(SecurityException e){bleSend("permission_denied");return;}
+  bleSend("choosing");
+  bleChooser=new AlertDialog.Builder(this).setTitle(bleSpanish?"Selecciona tu Fluke autorizado":"Select your authorized Fluke")
+   .setItems(labels,(d,w)->{bleChooser=null;if(generation==bleGeneration)bleConnect(devices.get(w),generation);})
+   .setNegativeButton(bleSpanish?"Cancelar":"Cancel",(d,w)->{bleChooser=null;bleClose(true);})
+   .setOnCancelListener(d->{bleChooser=null;bleClose(true);}).create();bleChooser.show();
+ }
+ private void bleConnect(BluetoothDevice device,int generation){
+  try{
+   bleSend("connecting");
+   bleGatt=device.connectGatt(this,false,new BluetoothGattCallback(){
+    @Override public void onConnectionStateChange(BluetoothGatt g,int status,int state){runOnUiThread(()->{
+     if(generation!=bleGeneration||g!=bleGatt)return;
+     if(status!=BluetoothGatt.GATT_SUCCESS||state==BluetoothProfile.STATE_DISCONNECTED){bleClose(false);bleSend(status==BluetoothGatt.GATT_SUCCESS?"disconnected":"connect_failed");return;}
+     if(state==BluetoothProfile.STATE_CONNECTED){bleSend("discovering");try{if(!g.discoverServices()){bleClose(false);bleSend("connect_failed");}}catch(Exception e){bleClose(false);bleSend("connect_failed");}}
+    });}
+    @Override public void onServicesDiscovered(BluetoothGatt g,int status){runOnUiThread(()->{
+     if(generation!=bleGeneration||g!=bleGatt)return;
+     if(status!=BluetoothGatt.GATT_SUCCESS){bleClose(false);bleSend("connect_failed");return;}
+     StringBuilder info=new StringBuilder("connected");for(BluetoothGattService service:g.getServices()){if(info.length()>8000)break;info.append("|").append(service.getUuid());}
+     bleSend(info.toString());
+    });}
+   },BluetoothDevice.TRANSPORT_LE);
+   if(bleGatt==null){bleClose(false);bleSend("connect_failed");return;}
+   bleHandler.postDelayed(()->{if(generation==bleGeneration&&bleGatt!=null&&bleGatt.getServices().isEmpty()){bleClose(false);bleSend("connect_failed");}},20000);
+  }catch(SecurityException e){bleClose(false);bleSend("permission_denied");}catch(Exception e){bleClose(false);bleSend("connect_failed");}
  }
 
  @Override public void onCreate(Bundle saved) {
@@ -151,7 +159,8 @@ public final class MainActivity extends Activity {
    WebViewCompat.addWebMessageListener(web,"FlukeLocal",Collections.singleton("https://appassets.androidplatform.net"),(view,message,origin,isMainFrame,reply)->{
     if(!isMainFrame||!"https".equals(origin.getScheme())||!"appassets.androidplatform.net".equals(origin.getHost())||(origin.getPort()!=-1&&origin.getPort()!=443))return;
     String command=message.getData();
-    if("probe-en".equals(command)||"probe-es".equals(command))runOnUiThread(()->showFlukeDialog(reply,"probe-es".equals(command)));
+    if("scan-en".equals(command)||"scan-es".equals(command))runOnUiThread(()->bleBegin(reply,"scan-es".equals(command)));
+    else if("disconnect".equals(command))runOnUiThread(()->{bleReply=reply;bleClose(true);});
    });
   }
   web.addJavascriptInterface(new Object(){
@@ -173,12 +182,13 @@ public final class MainActivity extends Activity {
  }
  @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
   super.onRequestPermissionsResult(request,permissions,results);
+  if(request==BLE_PERMISSION&&blePendingPermission){blePendingPermission=false;if(bleAllowed())bleStartScan();else bleSend("permission_denied");return;}
   if(request==MIC&&pendingMic!=null){
    PermissionRequest p=pendingMic;pendingMic=null;
    if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)p.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});else p.deny();
   }
  }
- @Override protected void onDestroy(){destroyed=true;flukeWorker.shutdownNow();if(pendingMic!=null){pendingMic.deny();pendingMic=null;}if(pendingImport!=null){pendingImport.onReceiveValue(null);pendingImport=null;}super.onDestroy();}
+ @Override protected void onDestroy(){destroyed=true;bleClose(false);bleHandler.removeCallbacksAndMessages(null);if(pendingMic!=null){pendingMic.deny();pendingMic=null;}if(pendingImport!=null){pendingImport.onReceiveValue(null);pendingImport=null;}super.onDestroy();}
  @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);if(pendingCsv!=null)out.putString("pendingCsv",pendingCsv);}
  @Override protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
