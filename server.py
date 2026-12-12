@@ -82,6 +82,9 @@ def validate(p):
         for key,n in (("units",52),("rearUnits",52),("cassettes",208),("fibers",2496),("directionFibers",4992)):
             v=r.get(key)
             if not isinstance(v,dict) or len(v)>n or any(not re.fullmatch(r"0|[1-9][0-9]{0,4}",k) or int(k)>=n or not text(x) for k,x in v.items()): return False
+        for key,n in (("portNotes",2496),("fiberNotes",4992)):
+            v=r.get(key,{})
+            if not isinstance(v,dict) or len(v)>n or any(not re.fullmatch(r"0|[1-9][0-9]{0,4}",k) or int(k)>=n or not text(x,500) for k,x in v.items()): return False
     if not isinstance(p.get("active"),str) or p["active"] not in seen: return False
     if p.get("highlight") is not None and (type(p["highlight"])!=int or not 0<=p["highlight"]<4992): return False
     g=p.get("guide")
