@@ -1,6 +1,20 @@
-# Port Test v3.3
+# Port Test v3.5
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
+
+## Central admin (v3.5) — deployment required
+An authorized internal deployment automatically synchronizes every technician's local saved rack collection, name, role, active work location, results, labels and testing progress. No pairing, group code or worker account is required. Admin opens **Admin** and unlocks with the deployment's administrator password; all saved racks from all synchronized devices are then available, including the last saved data of offline devices. The admin view is read-only and refreshes every four seconds. Offline edits remain local until the device reconnects. Device/browser identities are represented by private cookies, not verified employee identities.
+
+**Do not deploy this service on the open internet.** Use an employer-authorized private network/VPN, HTTPS reverse proxy and restricted access to the database. Configure a strong unique admin password (16+ characters); do not commit credentials or database files. The private network is the worker enrollment boundary. No public broadcast feature is enabled. GitHub Pages and the bundled Android WebView remain local/manual-pairing clients; use the internal hosted web app in the device browser for central monitoring. Existing local data on a different origin must be imported via CSV (one rack per file). The central server does not collect audio.
+
+Local development:
+```sh
+python -m pip install -r requirements.txt
+export PORT_TEST_ORIGIN=http://localhost:8080
+# Set PORT_TEST_ADMIN_PASSWORD securely in your environment, never in source control.
+python server.py
+```
+For production, set PORT_TEST_ORIGIN to the exact internal HTTPS origin, PORT_TEST_DB to a protected persistent database path outside the repository, and PORT_TEST_ADMIN_PASSWORD to a secret from your hosting environment. Run `waitress-serve --listen=127.0.0.1:8080 server:app` behind the HTTPS reverse proxy. Back up the SQLite database and establish appropriate retention/access policies. Keep all workers on the same internal origin. The former private peer-to-peer group is still optional and separate from the central administrator. This service is source code only until deployed; it is not hosted by GitHub Pages.
 
 ## Named racks and rear fiber mapping
 - Create up to 50 independent 52U rack profiles with **+ Rack**, then rename any rack or rack unit. The physical U number remains fixed.
