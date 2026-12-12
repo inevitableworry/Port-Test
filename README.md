@@ -1,6 +1,9 @@
-# Port Test v3.5
+# Port Test v3.6
 
 Mobile-first MDF rack testing: 52 rack units, four A–D cassettes per unit, 12 LC connections per cassette (2,496 total).
+
+## Continuous fiber numbering (v3.6)
+Every rack unit has 96 numbered fibers: cassette A 1–24, B 25–48, C 49–72, D 73–96. Each of the 12 duplex LC positions per cassette has an odd-numbered RX and even-numbered TX fiber. Numbering restarts at 1 in the next rack unit. Front and rear views, paired viewers, private and central admin views, locate and progression text show the numbers. The CSV adds a Fiber Number column; existing CSV files without it still import, and mismatched supplied fiber numbers are rejected. Existing test results and labels are unchanged.
 
 ## Central admin (v3.5) — deployment required
 An authorized internal deployment automatically synchronizes every technician's local saved rack collection, name, role, active work location, results, labels and testing progress. No pairing, group code or worker account is required. Admin opens **Admin** and unlocks with the deployment's administrator password; all saved racks from all synchronized devices are then available, including the last saved data of offline devices. The admin view is read-only and refreshes every four seconds. Offline edits remain local until the device reconnects. Device/browser identities are represented by private cookies, not verified employee identities.
