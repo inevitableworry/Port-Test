@@ -34,7 +34,7 @@ let local=new Uint8Array(TOTAL), remote=new Uint8Array(TOTAL), role="solo", sele
 const names=["A","B","C","D"];
 const WIRE=6;
 let remoteName="",savedName="";
-let directory=[],directorySource="",directorySelf="",directoryKey="",outgoingPair=null,incomingPair=null,pairRequestTimer=null,autoAvailable=false,adminDirectoryKey="",adminRequests=new Map();
+let returnGroupCode="",directory=[],directorySource="",directorySelf="",directoryKey="",outgoingPair=null,incomingPair=null,pairRequestTimer=null,autoAvailable=false,adminDirectoryKey="",adminRequests=new Map();
 let syncAck=-1,lastSync=0,syncTimer=null,remotePairOnline=false,requestPending=false;
 const now=()=>Date.now();
 function syncUi(){
@@ -153,10 +153,10 @@ $("cassettes").replaceChildren();for(let c=0;c<4;c++){const section=document.cre
 }
 function ui(){ $("role").textContent=role==="host"?"User 1 · Tester":role==="viewer"?"User 2 · Read-only viewer":"Standalone tester";$("pairActions").hidden=role!=="solo";if(role!=="solo")closeAdmin();$("leave").hidden=role==="solo";$("invite").hidden=role!=="host"||!activeCode;$("joinBox").hidden=true;render()}
 function cancel(){remoteName="";if(role==="viewer")clearDirectory();resetVoice();endSync();generation++;clearTimeout(timer);timer=null;const c=conn,p=peer;conn=null;peer=null;pending=null;ready=false;if(c)try{c.close()}catch(e){}if(p)try{p.destroy()}catch(e){}}
-function end(){cancel();role="solo";activeCode="";remote.fill(0);remoteRack=null;remoteRevision=-1;highlight=null;closeEditor();ui();supervisorSnapshot();status("Session ended. Your local test results are preserved.")}
+function end(){const resume=role==="viewer"?returnGroupCode:"";returnGroupCode="";cancel();role="solo";activeCode="";remote.fill(0);remoteRack=null;remoteRevision=-1;highlight=null;closeEditor();ui();supervisorSnapshot();status("Session ended. Your local test results are preserved.");if(resume){$("supervisorInput").value=resume;connectSupervisor(resume)}}
 function getCode(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("")}
 function parseCode(value){let x=value.trim();try{if(x.includes("://"))x=new URL(x).hash.replace(/^#join=/,"")}catch(e){}return /^[a-f0-9]{32}$/i.test(x)?x.toLowerCase():null}
-function startPeer(next,code){if(typeof Peer!=="function"){status("Pairing library unavailable. Check internet access and reload.");return}cancel();if(next==="viewer")stopSupervisor();role=next;activeCode=code;highlight=null;remote.fill(0);remoteRack=null;remoteRevision=-1;closeEditor();const gen=generation;ui();supervisorSnapshot();$("code").textContent=code;status(next==="host"?"Creating private pairing session…":"Connecting to tester…");const p=next==="host"?new Peer("port-test-v6-"+code,{debug:0}):new Peer({debug:0});peer=p;timer=setTimeout(()=>{if(generation===gen&&!ready){status(next==="host"?"Waiting for viewer. Share your invite or retry if signaling is unavailable.":"Connection not established. Check the code, network and tester session; end and retry.")}},22000);
+function startPeer(next,code){if(typeof Peer!=="function"){status("Pairing library unavailable. Check internet access and reload.");return}cancel();if(next==="viewer"){returnGroupCode=supervisorCode||returnGroupCode;stopSupervisor()}role=next;activeCode=code;highlight=null;remote.fill(0);remoteRack=null;remoteRevision=-1;closeEditor();const gen=generation;ui();supervisorSnapshot();$("code").textContent=code;status(next==="host"?"Creating private pairing session…":"Connecting to tester…");const p=next==="host"?new Peer("port-test-v6-"+code,{debug:0}):new Peer({debug:0});peer=p;timer=setTimeout(()=>{if(generation===gen&&!ready){status(next==="host"?"Waiting for viewer. Share your invite or retry if signaling is unavailable.":"Connection not established. Check the code, network and tester session; end and retry.")}},22000);
 p.on("open",()=>{if(gen!==generation)return;if(next==="host"){status("Ready. Share the invite with User 2.");}else{const c=p.connect("port-test-v6-"+code,{reliable:true,serialization:"binary",metadata:{version:6,role:"viewer"}});attach(c,gen)}});
 p.on("call",call=>{if(gen===generation)incomingVoice(call);else call.close()});
 p.on("connection",c=>{if(gen!==generation||next!=="host"||conn||pending||!c.metadata||c.metadata.version!==6||c.metadata.role!=="viewer"){c.close();return}attach(c,gen)});
@@ -311,7 +311,7 @@ function receiveAutoResult(m){
  if(!outgoingPair||m.request!==outgoingPair.request)return;
  if(m.type==="pair-failed"){resetOutgoing(cleanLabel(m.message)||"User is no longer available.");return}
  const code=parseCode(typeof m.code==="string"?m.code:"");if(m.type!=="pair-result"||!code||role!=="solo")return;
- resetOutgoing("Pairing automatically as User 2…");startPeer("viewer",code)
+ clearTimeout(pairRequestTimer);pairRequestTimer=null;outgoingPair=null;$("autoPairStatus").textContent="Pairing automatically as User 2…";startPeer("viewer",code)
 }
 function adminPairMessage(id,item,m){
  if(m.type==="pair-request"){
