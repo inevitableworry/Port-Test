@@ -163,5 +163,109 @@ def rack(ident,rackid):
     r=next((r for r in p["racks"] if r["id"]==rackid),None)
     if not r: return error("Unknown rack",404)
     return jsonify(rack=r,updated=row["updated"],guide=p["guide"] if p["active"]==rackid else {"on":False,"index":None},highlight=p["highlight"] if p["active"]==rackid else None)
+
+# Fiber Splicing integration. This uses the existing private-network boundary.
+# Port-Test's browser UI and /api/work protocol are unchanged.
+SPLICE_LABEL = re.compile(r"RPL2\.GSMDF[12]\.0[12]\.(?:0[1-9]|1[0-9]|2[0-8])")
+with db() as c:
+    c.execute("CREATE TABLE IF NOT EXISTS splice_events (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, rack TEXT NOT NULL, unit INTEGER NOT NULL, fiber INTEGER NOT NULL, owner TEXT NOT NULL, created REAL NOT NULL, payload TEXT NOT NULL)")
+    c.execute("CREATE INDEX IF NOT EXISTS splice_location ON splice_events(rack,unit,fiber,seq)")
+def splice_owner():
+    token = request.cookies.get("fs_worker","")
+    return digest(token) if token and len(token) <= 128 else ""
+@app.get("/splicing/")
+def splice_page():
+    path = os.environ.get("FIBER_SPLICING_HTML","")
+    if not path or not Path(path).is_file():
+        return error("Configure FIBER_SPLICING_HTML with the private Fiber-Splicing index.html path",503)
+    f = Path(path).resolve()
+    return send_from_directory(f.parent, f.name)
+@app.get("/api/splicing/location")
+def splice_location():
+    label = request.args.get("rack","").strip().upper()
+    try: unit = int(request.args.get("unit",""))
+    except ValueError: return error("Invalid unit",400)
+    if not SPLICE_LABEL.fullmatch(label) or not 1 <= unit <= 52: return error("Invalid rack or unit",400)
+    # Never guess based on partial rack names or labels. Keep disagreements visible.
+    results = [set() for _ in range(96)]
+    matches = 0
+    with db() as c:
+        for row in c.execute("SELECT payload FROM workers"):
+            p = json.loads(row["payload"])
+            if p.get("role") == "viewer": continue
+            for rack in p.get("racks",[]):
+                if rack.get("title","").strip().upper() != label: continue
+                matches += 1
+                for i,v in enumerate(rack["results"][(unit-1)*96:unit*96]):
+                    if v in (1,2): results[i].add(v)
+        rows = c.execute("SELECT seq,owner,created,payload FROM splice_events WHERE rack=? AND unit=? ORDER BY seq DESC",(label,unit)).fetchall()
+    owner = splice_owner()
+    admin = admin_ok()
+    records = {}
+    for row in rows:
+        event = json.loads(row["payload"])
+        f = event["fiber"]
+        if f in records: continue
+        event["created"] = row["created"]
+        event["technician"] = event["technician"] if admin or (owner and owner == row["owner"]) else "Restricted to supervisor"
+        records[f] = event
+    return jsonify(matches=matches,tests=[3 if len(s)>1 else next(iter(s),0) for s in results],records=records,admin=admin)
+@app.post("/api/splicing/event")
+def splice_event():
+    p = request.get_json(silent=True)
+    if not isinstance(p,dict): return error("Invalid splice event",400)
+    required = {"id","rack","unit","fiber","status","technician","room","path","cabinet","tray","note","line","half"}
+    if set(p) != required: return error("Invalid splice fields",400)
+    if not isinstance(p["id"],str) or not re.fullmatch(r"[a-zA-Z0-9-]{16,80}",p["id"]): return error("Invalid event ID",400)
+    if not isinstance(p["rack"],str) or not SPLICE_LABEL.fullmatch(p["rack"]): return error("Invalid rack",400)
+    for k,lo,hi in (("unit",1,52),("fiber",1,96),("line",0,196),("half",1,2)):
+        if type(p[k]) is not int or not lo<=p[k]<=hi: return error("Invalid location",400)
+    if p["status"] not in ("complete","working","issue","pending"): return error("Invalid splice status",400)
+    for k in ("technician","room","path","cabinet","tray","note"):
+        if not text(p[k],500 if k=="note" else 100): return error("Invalid splice text",400)
+    if not all(p[k].strip() for k in ("technician","room","path","cabinet","tray")): return error("Technician and splice location required",400)
+    owner = splice_owner()
+    token = None
+    if not owner:
+        token = secrets.token_urlsafe(32)
+        owner = digest(token)
+    payload = json.dumps(p,separators=(",",":"),ensure_ascii=False)
+    with db() as c:
+        old = c.execute("SELECT owner,payload FROM splice_events WHERE id=?",(p["id"],)).fetchone()
+        if old:
+            if old["owner"] != owner or old["payload"] != payload: return error("Event ID conflict",409)
+        else:
+            c.execute("INSERT INTO splice_events(id,rack,unit,fiber,owner,created,payload) VALUES(?,?,?,?,?,?,?)",(p["id"],p["rack"],p["unit"],p["fiber"],owner,time.time(),payload))
+    response = make_response(jsonify(ok=True))
+    if token: cookie(response,"fs_worker",token,365*86400)
+    return response
+@app.get("/api/splicing/training")
+def splice_training():
+    if not admin_ok(): return error("Admin authorization required",401)
+    # Current failures only; attribution is a review lead, not proof of fault.
+    tests = {}
+    with db() as c:
+        for row in c.execute("SELECT payload FROM workers"):
+            p=json.loads(row["payload"])
+            if p.get("role") == "viewer": continue
+            for rack in p.get("racks",[]):
+                label=rack.get("title","").strip().upper()
+                if not SPLICE_LABEL.fullmatch(label): continue
+                for i,v in enumerate(rack["results"]):
+                    if v in (1,2): tests.setdefault((label,i//96+1,i%96+1),set()).add(v)
+        rows=c.execute("SELECT rack,unit,fiber,payload FROM splice_events ORDER BY seq DESC").fetchall()
+    latest={}
+    for row in rows:
+        key=(row["rack"],row["unit"],row["fiber"])
+        if key not in latest: latest[key]=json.loads(row["payload"])
+    stats={}
+    for key,p in latest.items():
+        if p["status"] != "complete": continue
+        a=stats.setdefault(p["technician"],{"completed":0,"pass":0,"fail":0,"conflict":0,"untested":0})
+        a["completed"]+=1
+        result=tests.get(key,set())
+        a["conflict" if len(result)>1 else "fail" if result=={2} else "pass" if result=={1} else "untested"]+=1
+    return jsonify(technicians=stats)
+
 if __name__=="__main__":
     app.run(host="127.0.0.1",port=int(os.environ.get("PORT", "8080")),debug=False)
