@@ -44,4 +44,44 @@ class CentralTests(unittest.TestCase):
         self.assertEqual(self.unlock().status_code,200)
         self.assertEqual(self.post(self.admin,"/api/admin/logout",{}).status_code,200)
         self.assertEqual(self.admin.get("/api/admin/users").status_code,401)
+
+class SpliceIntegrationTests(CentralTests):
+    def setUp(self):
+        super().setUp()
+        with db() as c: c.execute("DELETE FROM splice_events")
+        self.label="RPL2.GSMDF1.01.01"
+    def test_fiber_mapping_and_training(self):
+        p=snapshot()
+        p["racks"][0]["title"]=self.label
+        p["racks"][0]["results"]=[0]*4992
+        # U2, cassette B, local fiber 4 (LC2 TX), unit fiber 28.
+        p["racks"][0]["results"][96+27]=2
+        self.assertEqual(self.post(self.worker,"/api/work",p).status_code,200)
+        path="/api/splicing/location?rack="+self.label+"&unit=2"
+        status=self.worker.get(path).json
+        self.assertEqual(status["matches"],1)
+        self.assertEqual(status["tests"][27],2)
+        self.assertEqual(status["tests"][26],0)
+        event=dict(id="test-event-00000001",rack=self.label,unit=2,fiber=28,status="complete",technician="Splice worker",room="Room",path="Path",cabinet="OSE 1",tray="Tray 7",note="",line=1,half=1)
+        splicer=app.test_client()
+        self.assertEqual(self.post(splicer,"/api/splicing/event",event).status_code,200)
+        self.assertEqual(self.post(splicer,"/api/splicing/event",event).status_code,200)
+        self.assertEqual(splicer.get(path).json["records"]["28"]["technician"],"Splice worker")
+        self.assertEqual(self.worker.get(path).json["records"]["28"]["technician"],"Restricted to supervisor")
+        self.assertEqual(self.worker.get("/api/splicing/training").status_code,401)
+        self.assertEqual(self.unlock().status_code,200)
+        self.assertEqual(self.admin.get(path).json["records"]["28"]["technician"],"Splice worker")
+        t=self.admin.get("/api/splicing/training").json["technicians"]["Splice worker"]
+        self.assertEqual(t,{"completed":1,"pass":0,"fail":1,"conflict":0,"untested":0})
+        second=app.test_client()
+        p["racks"][0]["results"][96+27]=1
+        self.assertEqual(self.post(second,"/api/work",p).status_code,200)
+        self.assertEqual(splicer.get(path).json["tests"][27],3)
+        t=self.admin.get("/api/splicing/training").json["technicians"]["Splice worker"]
+        self.assertEqual(t["conflict"],1)
+        self.assertEqual(t["fail"],0)
+        self.assertEqual(self.post(splicer,"/api/splicing/event",dict(event,fiber=97)).status_code,400)
+        self.assertEqual(self.post(splicer,"/api/splicing/event",dict(event,note="changed")).status_code,409)
+        self.assertEqual(self.worker.get("/api/splicing/location?rack=unknown&unit=2").status_code,400)
+
 if __name__=="__main__": unittest.main()
